@@ -6,3 +6,13 @@
 @media(max-width:700px){.college-page{padding:34px 0 60px}.info-grid,.vigilance-grid{grid-template-columns:minmax(0,1fr)}.info-panel{padding:18px}}
 .rt-common-note{color:var(--muted);margin:0 0 14px;line-height:1.7}.routine-wrap{margin-top:18px}.routine-wrap:focus-visible{outline:2px solid var(--green2);outline-offset:3px}.routine-table{min-width:1080px;font-size:14px}.routine-table caption{caption-side:top;text-align:left;padding:12px 14px;color:var(--muted);font-size:13px}.routine-table th,.routine-table td{padding:8px 10px;border:1px solid var(--line);text-align:center;vertical-align:middle;line-height:1.45}.routine-table thead th{white-space:nowrap;background:rgba(255,255,255,.03)}.routine-table .rt-day{white-space:nowrap;font-size:15px;color:var(--green2)}.routine-table .rt-class,.routine-table .rt-dept{color:var(--text,inherit);font-weight:600;white-space:nowrap}.routine-table .rt-common{font-weight:700;color:var(--green2)}.routine-table .rt-break{color:var(--muted);font-size:12px;writing-mode:vertical-rl;padding:6px 4px}.routine-table thead .rt-break{writing-mode:horizontal-tb}.routine-table tbody+tbody{border-top:3px solid var(--line)}.rt-footnote{color:var(--muted);font-size:13px;line-height:1.7;margin-top:12px}
 .info-panel,.vigilance-card{overflow-wrap:anywhere}
+/* College online services (old site status + eShiksa student portal) */
+.portal-top{display:flex;align-items:center;justify-content:space-between;font-size:24px;margin:0}
+.portal-status{font-size:12.5px;line-height:1.6;padding:4px 11px;border:1px solid var(--line);border-radius:99px;color:var(--muted);white-space:nowrap}
+.portal-status--closed{color:#ff8f9a;border-color:currentColor}
+.college-portal h3{margin:12px 0 4px}
+.college-portal--student{border-top:3px solid var(--green2)}
+.portal-domain{font:13px/1.6 Arial,sans-serif;color:var(--green2);margin-top:0!important}
+.info-panel a.portal-btn{color:#04150a;text-decoration:none;font-size:15px;padding:12px 20px}
+:root[data-theme="light"] .portal-status--closed{color:var(--red)}
+:root[data-theme="light"] .info-panel a.portal-btn{color:#fff}

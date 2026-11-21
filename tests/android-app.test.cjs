@@ -41,13 +41,20 @@ test('mobile menu toggles accessibility state and closes after navigation', () =
   const links = {classList: {
     toggle: c => { if (classes.has(c)) { classes.delete(c); return false; } classes.add(c); return true; },
     remove: c => classes.delete(c),
+    contains: c => classes.has(c),
   }, addEventListener: (event, fn) => handlers.link = fn};
-  const burger = {setAttribute: (name, value) => attrs[name] = value,
+  let focused = false;
+  const burger = {setAttribute: (name, value) => attrs[name] = value, focus: () => { focused = true; },
     addEventListener: (event, fn) => handlers.burger = fn};
-  vm.runInNewContext(nav, {$: selector => selector === '#burger' ? burger : links});
+  const document = {addEventListener: (event, fn) => { if (event === 'keydown') handlers.key = fn; }};
+  vm.runInNewContext(nav, {$: selector => selector === '#burger' ? burger : links, document});
   handlers.burger(); assert.equal(attrs['aria-expanded'], 'true'); assert.ok(classes.has('open'));
   handlers.link({target: {closest: () => ({})}});
   assert.equal(attrs['aria-expanded'], 'false'); assert.equal(classes.has('open'), false);
+  // Escape closes an open menu and returns focus to the button; other keys do nothing.
+  handlers.burger(); handlers.key({key: 'Tab'}); assert.ok(classes.has('open'));
+  handlers.key({key: 'Escape'});
+  assert.equal(classes.has('open'), false); assert.equal(attrs['aria-expanded'], 'false'); assert.ok(focused);
 });
 
 
