@@ -1,3 +1,5 @@
+/* Open, easy-to-read Bengali digits (১ vs ৯) from a digits-only Noto Sans Bengali subset (OFL, see assets/fonts/). Only U+09E6–09EF use it. */
+@font-face{font-family:"Bengali Numerals";src:url("fonts/bengali-numerals.woff2") format("woff2");font-style:normal;font-weight:100 900;font-display:swap;unicode-range:U+09E6-09EF}
 :root{
   --bg:#07130d; --bg2:#0a1f14; --panel:rgba(255,255,255,.045); --line:rgba(255,255,255,.09);
   --green:#00c853; --green2:#00e676; --red:#f42a41; --gold:#ffd54f; --text:#eef7f0; --muted:#9db8a8;
@@ -5,7 +7,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;font-family:"Hind Siliguri",sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+body{margin:0;font-family:"Bengali Numerals","Hind Siliguri",sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
 ::selection{background:var(--green);color:#04150a}
 a{color:inherit;text-decoration:none}
 .wrap{width:min(1160px,calc(100% - 40px));margin:auto}
@@ -285,3 +287,11 @@ footer{border-top:1px solid var(--line);background:#050f09;padding:44px 0 30px}
 .ict-inspiration[hidden]{display:none}
 /* Heading for screen readers only: keeps heading levels in order without changing the visible design. */
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* Skip link: hidden until focused with the keyboard, then jumps past the navigation. */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:200;padding:10px 16px;border-radius:10px;background:var(--green2);color:#04150a;font-weight:700;transition:top .15s}
+.skip-link:focus{top:12px;outline:2px solid #fff;outline-offset:2px}
+main:focus{outline:none}
+.storage-notice{margin:12px 0;font-size:13.5px;color:#ff8f9a}
+:root[data-theme="light"] .storage-notice{color:var(--red)}
+:root[data-theme="light"] .skip-link{color:#fff}
+.res .dl{margin:6px 6px 0 0}
