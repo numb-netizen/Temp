@@ -3,13 +3,17 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const allowed = /\.(?:html|css|js|png|jpe?g|webp|gif|svg|woff2?)$/i;
+// A safe name to suggest when an uploaded file has spaces, apostrophes or other characters in its name.
+function suggestName(rel) {
+  return rel.split('/').map(part => part.replace(/['’]/g, '').replace(/[^A-Za-z0-9_.-]+/g, '-').replace(/-+/g, '-').replace(/^[-.]+|-+(?=\.[^.]+$)|-+$/g, '').toLowerCase() || 'file').join('/');
+}
 function makeManifest(root) {
   const files = [];
   function walk(dir, prefix = '') {
     for (const entry of fs.readdirSync(dir, {withFileTypes: true}).sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
       if (entry.isSymbolicLink()) throw new Error(`Unexpected symlink: ${prefix}${entry.name}`);
       const rel = prefix + entry.name;
-      if (!/^[A-Za-z0-9_.\/-]+$/.test(rel) || entry.name.startsWith('.')) throw new Error(`Unsafe path: ${rel}`);
+      if (!/^[A-Za-z0-9_.\/-]+$/.test(rel) || entry.name.startsWith('.')) throw new Error(`Unsafe path: ${rel} — site files may only use English letters, digits, "-", "_" and "." (no spaces or apostrophes), e.g. ${suggestName(rel)}`);
       if (entry.isDirectory()) walk(path.join(dir, entry.name), rel + '/');
       else if (entry.isFile() && allowed.test(rel)) {
         const data = fs.readFileSync(path.join(dir, entry.name));
@@ -27,4 +31,4 @@ if (require.main === module) {
   fs.writeFileSync(path.join(root, 'offline-manifest.json'), data);
   console.log(`Offline update manifest: ${JSON.parse(data).files.length} files`);
 }
-module.exports = {makeManifest};
+module.exports = {makeManifest, suggestName};

@@ -28,3 +28,21 @@ test('unsafe paths and symlinks are rejected', () => {
     assert.throws(() => makeManifest(root), /symlink/);
   } finally { fs.rmSync(root, {recursive:true, force:true}); }
 });
+
+test('a file uploaded with spaces or an apostrophe in its name fails with a ready-to-use safe name', () => {
+  const {makeManifest, suggestName} = require('../scripts/offline-manifest.cjs');
+  assert.equal(suggestName("assets/Hadi's special speech.mp4"), 'assets/hadis-special-speech.mp4');
+  assert.equal(suggestName('assets/WhatsApp Video 2026-11-22 at 8.38.59 PM.mp4'), 'assets/whatsapp-video-2026-11-22-at-8.38.59-pm.mp4');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'manifest-name-'));
+  try {
+    fs.mkdirSync(path.join(root, 'assets'));
+    fs.writeFileSync(path.join(root, 'assets', "Hadi's special speech.mp4"), '\r\n');
+    assert.throws(() => makeManifest(root), /Unsafe path: assets\/Hadi's special speech\.mp4 .*e\.g\. assets\/hadis-special-speech\.mp4/);
+  } finally { fs.rmSync(root, {recursive: true, force: true}); }
+  // Videos are streamed online only and never copied into the offline app.
+  const vroot = fs.mkdtempSync(path.join(os.tmpdir(), 'manifest-video-'));
+  try {
+    fs.writeFileSync(path.join(vroot, 'hadis-special-speech.mp4'), 'x');
+    assert.deepEqual(makeManifest(vroot).files, []);
+  } finally { fs.rmSync(vroot, {recursive: true, force: true}); }
+});
