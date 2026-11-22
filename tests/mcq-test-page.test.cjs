@@ -26,7 +26,7 @@ test('a later batch file continues a chapter\'s numbering instead of reusing ear
   const playlist = qs.filter(q => q.file === 'bangla-playlist-batch.json');
   assert.equal(playlist.length, 64);
   assert.ok(playlist.every(q => q.subject === 'bangla' && q.status === 'draft' && /ইউটিউব প্লেলিস্ট/.test(q.source_note)));
-  assert.equal(qs.length, 513);
+  assert.equal(qs.length, 537);
 });
 
 test('live-test migration only opens Bangla drafts for reading, never rejected rows, never writes', () => {
@@ -37,12 +37,21 @@ test('live-test migration only opens Bangla drafts for reading, never rejected r
   assert.match(read('supabase/migrations/20261118120000_mcq_bank.sql'), /USING \(status = 'verified'\);/, 'the verified-only policy is untouched');
 });
 
+// Builds the request URL the script would use for a form with the given data attributes.
+function apiFor(attrs) {
+  const decl = /var SLUG = [\s\S]*?var API = [\s\S]*?;\n/.exec(js)[0];
+  const setup = {getAttribute: n => attrs[n.replace(/^data-/, '')] ?? null};
+  return new URL(require('node:vm').runInNewContext(decl + 'API', {setup}));
+}
+
 test('the test page reads only public columns of Bangla questions with the publishable key', () => {
-  const api = /var API = '([^']+)' \+\s*'([^']+)'/.exec(js);
-  assert.ok(api);
-  const url = new URL(api[1] + api[2]);
+  assert.match(page, /<form class="mcq-setup" id="mcqSetup" data-subject="bangla">/);
+  const url = apiFor({subject: 'bangla'});
   assert.equal(url.origin, 'https://jwzznffykcxghigkwzab.supabase.co');
   assert.equal(url.searchParams.get('subject'), 'eq.bangla');
+  assert.equal(url.searchParams.get('topic'), null);
+  assert.equal(apiFor({}).searchParams.get('subject'), 'eq.bangla', 'Bangla stays the default');
+  assert.equal(apiFor({subject: 'bangla&select=source_note'}).searchParams.get('subject'), 'eq.bangla', 'odd attributes cannot change the query');
   assert.deepEqual(url.searchParams.get('select').split(','), ['code', 'chapter_no', 'stem', 'option_a', 'option_b', 'option_c', 'option_d', 'correct', 'explanation', 'difficulty']);
   assert.doesNotMatch(js, /source_note|verified_by|eyJhbGciOi|sb_secret_|service_role/);
   assert.match(js, /sb_publishable_[\w-]+/);

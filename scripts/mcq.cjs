@@ -26,6 +26,8 @@ const BN_LETTERS = ['ক', 'খ', 'গ', 'ঘ'];
 const DIFFICULTY_BN = {easy: 'সহজ', medium: 'মাঝারি', hard: 'কঠিন'};
 const SOURCE_BN = {ai_draft: 'AI খসড়া', teacher: 'শিক্ষক', board: 'বোর্ড প্রশ্ন'};
 const STATUS_BN = {draft: 'খসড়া', verified: 'যাচাই হয়েছে', rejected: 'বাতিল'};
+// A topic tag marks one part of a chapter (e.g. ict "network-topology-cable") so a page can test just that part.
+const TOPIC_RE = /^[a-z0-9-]{2,40}$/;
 const invert = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [v, k]));
 
 function decode(s) { return s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'"); }
@@ -73,7 +75,7 @@ function loadQuestions() {
           const code = `${subject}-${pad3(no)}-${pad3(start + i + 1)}`;
           const s = shuffled(code, [correct, w1, w2, w3]);
           out.push({code, subject, chapter_no: Number(no), stem, options: s.options, correct: s.correct, explanation,
-            difficulty, source: meta.source || 'ai_draft', source_note: meta.source_note || null, status: 'draft', file});
+            difficulty, source: meta.source || 'ai_draft', source_note: meta.source_note || null, topic: meta.topic || null, status: 'draft', file});
         });
       }
     }
@@ -97,6 +99,7 @@ function validate(questions, chapterList = chapters()) {
     if (!STATUS_BN[q.status]) errors.push(`${where}: bad status ${q.status}`);
     if (q.status === 'verified' && (!q.verified_by || !q.verified_at)) errors.push(`${where}: verified rows need a reviewer name and date`);
     if (q.explanation != null && (typeof q.explanation !== 'string' || q.explanation.length > 800)) errors.push(`${where}: bad explanation`);
+    if (q.topic != null && !TOPIC_RE.test(q.topic)) errors.push(`${where}: bad topic tag ${q.topic}`);
     const stemKey = `${q.subject}|${String(q.stem).replace(/\s+/g, ' ').trim()}`;
     if (stems.has(stemKey)) errors.push(`${where}: same question as ${stems.get(stemKey)}`); stems.set(stemKey, q.code);
   }
@@ -113,8 +116,10 @@ function sqlChapters(chapterList = chapters()) {
 }
 
 function sqlQuestions(questions, {overwriteReview = false} = {}) {
-  const cols = 'code,subject,chapter_no,stem,option_a,option_b,option_c,option_d,correct,explanation,difficulty,source,source_note,status,verified_by,verified_at';
-  const rows = questions.map(q => `(${[q.code, q.subject].map(lit).join(',')},${q.chapter_no},${[q.stem, ...q.options, q.correct, q.explanation, q.difficulty, q.source, q.source_note, q.status, q.verified_by, q.verified_at].map(lit).join(',')})`);
+  // The topic tag is written only when a row has one, so a Sheet sync (which has no tag column) keeps existing tags.
+  const tagged = questions.some(q => q.topic);
+  const cols = 'code,subject,chapter_no,stem,option_a,option_b,option_c,option_d,correct,explanation,difficulty,source,source_note,status,verified_by,verified_at' + (tagged ? ',topic' : '');
+  const rows = questions.map(q => `(${[q.code, q.subject].map(lit).join(',')},${q.chapter_no},${[q.stem, ...q.options, q.correct, q.explanation, q.difficulty, q.source, q.source_note, q.status, q.verified_by, q.verified_at, ...(tagged ? [q.topic] : [])].map(lit).join(',')})`);
   // Seeding drafts must never downgrade a question a teacher already reviewed; a Sheet sync may.
   const update = overwriteReview
     ? 'stem=EXCLUDED.stem, option_a=EXCLUDED.option_a, option_b=EXCLUDED.option_b, option_c=EXCLUDED.option_c, option_d=EXCLUDED.option_d, correct=EXCLUDED.correct, explanation=EXCLUDED.explanation, difficulty=EXCLUDED.difficulty, source=EXCLUDED.source, source_note=EXCLUDED.source_note, status=EXCLUDED.status, verified_by=EXCLUDED.verified_by, verified_at=EXCLUDED.verified_at, subject=EXCLUDED.subject, chapter_no=EXCLUDED.chapter_no, updated_at=now()'

@@ -1,13 +1,18 @@
-// Live Bangla 1st paper MCQ test (mcq-test.html).
+// Live MCQ tests: Bangla 1st paper (mcq-test.html) and the ICT topology/cable part (ict-mcq-test.html).
+// The form's data-subject (and optional data-topic tag) choose which questions to load.
 // Questions are read from the "mcq exam" Supabase project with the public (publishable) key.
-// Row-level security only lets visitors read verified questions plus Bangla AI drafts, and only the
-// public columns; source notes and reviewer details are never requested or readable.
+// Row-level security only lets visitors read verified questions plus the Bangla and ICT-topology AI drafts,
+// and only the public columns; source notes and reviewer details are never requested or readable.
 (function () {
   var setup = document.getElementById('mcqSetup');
   var quiz = document.getElementById('mcqQuiz');
   if (!setup || !quiz) return;
+  var SLUG = /^[a-z0-9-]{2,40}$/;
+  var SUBJECT = SLUG.test(setup.getAttribute('data-subject') || '') ? setup.getAttribute('data-subject') : 'bangla';
+  var TOPIC = SLUG.test(setup.getAttribute('data-topic') || '') ? setup.getAttribute('data-topic') : '';
   var API = 'https://jwzznffykcxghigkwzab.supabase.co/rest/v1/mcq_questions' +
-    '?subject=eq.bangla&select=code,chapter_no,stem,option_a,option_b,option_c,option_d,correct,explanation,difficulty&order=code';
+    '?select=code,chapter_no,stem,option_a,option_b,option_c,option_d,correct,explanation,difficulty&order=code' +
+    '&subject=eq.' + SUBJECT + (TOPIC ? '&topic=eq.' + TOPIC : '');
   var KEY = 'sb_publishable_RpGFHEBdwg1-7a47ZFy07w_RYh_iZby';
   var LETTERS = ['a', 'b', 'c', 'd'];
   var LABELS = {a: 'ক', b: 'খ', c: 'গ', d: 'ঘ'};

@@ -56,3 +56,14 @@
 :root[data-theme="light"] .mcq-opt.is-wrong .mark,:root[data-theme="light"] .mcq-result.bad{color:var(--red)}
 :root[data-theme="light"] .mcq-opt.is-right{background:#e3f4ea}
 @media(max-width:420px){.mcq-setup,.mcq-quiz{padding:14px}.mcq-fields label{min-width:0;flex-basis:100%}}
+/* i/ii/iii statements in a question keep their own lines */
+.mcq-stem{white-space:pre-line}
+/* "read first" summary on a topic test */
+.mcq-notes{margin:20px 0 0;border:1px solid var(--line);border-radius:18px;background:var(--panel);padding:4px 18px}
+.mcq-notes summary{cursor:pointer;font-weight:700;padding:12px 0}
+.mcq-notes .tbl-wrap{overflow-x:auto;margin:0 0 12px}
+.mcq-notes table{width:100%;border-collapse:collapse;font-size:14.5px;min-width:520px}
+.mcq-notes th,.mcq-notes td{border-top:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+.mcq-notes th{color:var(--green2);font-weight:700}
+.mcq-notes ul{margin:0 0 14px;padding-left:20px}
+.mcq-notes li{margin:4px 0}
