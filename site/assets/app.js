@@ -168,6 +168,16 @@ if(typeof IntersectionObserver !== "undefined") {
 /* ---------- MISC ---------- */
 const yr = $("#year"); if(yr) yr.textContent = new Date().getFullYear().toLocaleString("bn-BD", {useGrouping:false}); // "২০২৬", not "২,০২৬"
 
+/* ---------- TIME-LIMITED ITEMS (e.g. a news video shown for a few days) hide after data-expires ---------- */
+function hideExpired(){
+  document.querySelectorAll("[data-expires]").forEach(el => {
+    const end = Date.parse(el.dataset.expires);
+    if(!Number.isNaN(end) && Date.now() >= end) el.hidden = true;
+  });
+}
+hideExpired();
+setInterval(hideExpired, 60000);
+
 /* ---------- PARENTS' MEETING (Bangladesh time; each day marked done after it ends) ---------- */
 const meeting = document.querySelector("#parents-meeting");
 if(meeting){
