@@ -8,7 +8,7 @@ const base = 'https://hsc2027.de5.net';
 const read = name => fs.readFileSync(path.join(site,name),'utf8');
 const meta = (html, name) => [...html.matchAll(new RegExp(`<meta\\s+(?:name|property)="${name}"\\s+content="([^"]*)"\\s*>`, 'gi'))].map(m=>m[1]);
 const pages = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]));
-function filename(url) { return url.pathname === '/' ? 'index.html' : url.pathname.slice(1); }
+function filename(url) { return url.pathname === '/' ? 'index.html' : url.pathname.slice(1) + '.html'; }
 
 test('every sitemap page has a unique title, description, matching canonical and share metadata', () => {
   const titles = new Set(), descriptions = new Set();
@@ -36,7 +36,7 @@ test('retired compatibility pages stay available but explicitly request no index
   for (const file of ['dabi.html','geography.html','bangladesh.html']) {
     assert.equal(isNoIndex(read(file)),true,file);
     assert.ok(!pages.some(url => filename(url) === file),file);
-    assert.ok(read(file).includes(`href="${base}/${file}"`));
+    assert.ok(read(file).includes(`href="${base}/${file.slice(0, -5)}"`));
   }
   assert.match(read('geography.html'),/পূর্ণ পাঠ্যসূচি নয়/);
   assert.doesNotMatch(read('geography.html'),/সম্পূর্ণ সিলেবাস/);

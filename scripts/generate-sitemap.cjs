@@ -5,6 +5,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const {execFileSync} = require('node:child_process');
 const BASE = 'https://hsc2027.de5.net';
+// Public URLs drop ".html": GitHub Pages serves /tracker from tracker.html, and the shorter form is
+// what the address bar shows. The files themselves keep the extension for the offline apps.
 // Compatibility pages remain available to existing links but are intentionally not promoted.
 const retired = new Set(['dabi.html', 'geography.html']);
 
@@ -25,7 +27,7 @@ function makeSitemap(root, {lastmod} = {}) {
     .filter(name => !isNoIndex(fs.readFileSync(path.join(root, name), 'utf8')))
     .sort();
   if (isNoIndex(fs.readFileSync(path.join(root, 'index.html'), 'utf8'))) throw new Error('Homepage marked noindex');
-  const entries = [['index.html', BASE + '/'], ...pages.map(name => [name, BASE + '/' + encodeURIComponent(name)])];
+  const entries = [['index.html', BASE + '/'], ...pages.map(name => [name, BASE + '/' + encodeURIComponent(name.replace(/\.html$/i, ''))])];
   return '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     entries.map(([name, url]) => {

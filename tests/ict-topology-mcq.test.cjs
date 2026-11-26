@@ -78,6 +78,6 @@ test('the summary table covers all six topologies and the page sits under ICT in
   for (const f of fs.readdirSync(path.join(root, 'site')).filter(n => n.endsWith('.html') && !['ict.html', 'ict-mcq-test.html'].includes(n))) {
     assert.doesNotMatch(read('site/' + f), /href="ict-mcq-test\.html"/, `${f}: linked only from the ICT page`);
   }
-  assert.match(read('site/sitemap.xml'), /<loc>https:\/\/hsc2027\.de5\.net\/ict-mcq-test\.html<\/loc>/);
-  assert.match(page, /<link rel="canonical" href="https:\/\/hsc2027\.de5\.net\/ict-mcq-test\.html">/);
+  assert.match(read('site/sitemap.xml'), /<loc>https:\/\/hsc2027\.de5\.net\/ict-mcq-test<\/loc>/);
+  assert.match(page, /<link rel="canonical" href="https:\/\/hsc2027\.de5\.net\/ict-mcq-test">/);
 });

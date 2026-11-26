@@ -16,3 +16,4 @@
 .info-panel a.portal-btn{color:#04150a;text-decoration:none;font-size:15px;padding:12px 20px}
 :root[data-theme="light"] .portal-status--closed{color:var(--red)}
 :root[data-theme="light"] .info-panel a.portal-btn{color:#fff}
+#archive-info>*+*{margin-top:16px}

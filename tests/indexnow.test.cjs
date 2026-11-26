@@ -41,7 +41,7 @@ test('only changed public pages are submitted; assets, retired and verification 
     {status: 'M', file: 'site/dabi.html'}, {status: 'M', file: 'site/googleb7da7b15e33059e0.html'},
     {status: 'M', file: 'tests/seo.test.cjs'}, {status: 'D', file: 'site/old-page.html'},
   ];
-  assert.deepEqual(urlsForChanges(changes, urls), [`${BASE}/`, `${BASE}/old-page.html`, `${BASE}/physics.html`]);
+  assert.deepEqual(urlsForChanges(changes, urls), [`${BASE}/`, `${BASE}/old-page`, `${BASE}/physics`]);
   assert.deepEqual(urlsForChanges([{status: 'M', file: 'site/assets/app.js'}], urls), []);
 });
 
@@ -68,7 +68,7 @@ test('deploy-time sitemap carries real git dates while the committed sitemap sta
   assert.doesNotMatch(read('sitemap.xml'), /lastmod/);
   const xml = makeSitemap(site, {lastmod: name => name === 'index.html' ? '2026-11-19' : null});
   assert.match(xml, /<url><loc>https:\/\/hsc2027\.de5\.net\/<\/loc><lastmod>2026-11-19<\/lastmod><\/url>/);
-  assert.match(xml, /<url><loc>https:\/\/hsc2027\.de5\.net\/physics\.html<\/loc><\/url>/);
+  assert.match(xml, /<url><loc>https:\/\/hsc2027\.de5\.net\/physics<\/loc><\/url>/);
   assert.match(gitLastmod(site)('index.html'), /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(gitLastmod(site)('no-such-page.html'), null);
 });
@@ -85,7 +85,7 @@ test('every indexed sub-page mirrors its visible breadcrumb trail as valid Bread
     const items = tags[0].itemListElement, crumbs = crumbsOf(html, file);
     assert.deepEqual(items.map(i => i.name), crumbs.map(c => c.name), file);
     assert.deepEqual(items.map(i => i.position), items.map((_, i) => i + 1), file);
-    assert.equal(items[0].item, `${BASE}/`); assert.equal(items.at(-1).item, `${BASE}/${file}`);
+    assert.equal(items[0].item, `${BASE}/`); assert.equal(items.at(-1).item, `${BASE}/${file.replace(/\.html$/, '')}`);
     for (const i of items) assert.ok(urls.has(i.item), `${file}: ${i.item} is an indexed page`);
     assert.equal(withBreadcrumbs(html, file), html, 'regenerating is a no-op');
   }

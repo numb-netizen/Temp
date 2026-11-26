@@ -26,7 +26,8 @@ function sitemapUrls(root = SITE) {
   return [...fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
 }
 
-const pageUrl = file => BASE + '/' + (file === 'index.html' ? '' : encodeURIComponent(file));
+// Public addresses drop ".html" (see generate-sitemap.cjs), so submit the same form the sitemap lists.
+const pageUrl = file => BASE + '/' + (file === 'index.html' ? '' : encodeURIComponent(file.replace(/\.html$/i, '')));
 
 // Map changed repository paths to the public URLs worth recrawling.
 // `deleted` pages are included too: a 404 tells the engines to drop them from results quickly.
