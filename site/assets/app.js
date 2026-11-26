@@ -3,6 +3,30 @@ const $  = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const bn = n => Number(n).toLocaleString("bn-BD");
 
+/* ---------- CLEAN ADDRESSES (public website only) ---------- */
+// GitHub Pages serves /tracker as well as /tracker.html. On the public site the address bar and links
+// show the shorter form. The files and the links written in the HTML keep ".html", so the Android and
+// desktop apps and local previews, which serve plain files, keep working unchanged.
+(function cleanAddresses(){
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (!canonical || location.protocol !== "https:" || /\bHSC2027App\b/.test(navigator.userAgent)) return;
+  let site;
+  try { site = new URL(canonical.href); } catch (_) { return; }
+  if (site.host !== location.host) return;
+  const clean = path => path.replace(/\/index\.html$/i, "/").replace(/\.html$/i, "");
+  if (/\.html$/i.test(location.pathname) && window.history && history.replaceState) {
+    try { history.replaceState(history.state, "", clean(location.pathname) + location.search + location.hash); } catch (_) {}
+  }
+  document.querySelectorAll("a[href]").forEach(a => {
+    const raw = a.getAttribute("href");
+    if (!/\.html(?:[?#]|$)/i.test(raw)) return;
+    let url;
+    try { url = new URL(raw, location.href); } catch (_) { return; }
+    if (url.origin !== location.origin || !/\.html$/i.test(url.pathname)) return;
+    a.setAttribute("href", clean(url.pathname) + url.search + url.hash);
+  });
+})();
+
 /* ---------- COUNTDOWN (home page) ---------- */
 const target = new Date("2027-06-06T10:00:00+06:00").getTime();
 function tick(){

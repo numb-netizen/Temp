@@ -69,7 +69,7 @@ test('the page warns that questions are unverified AI drafts and offers every ch
   const have = [...new Set(mcq.loadQuestions().filter(q => q.subject === 'bangla').map(q => q.chapter_no))].sort((a, b) => a - b);
   assert.deepEqual(options, have);
   assert.match(page, /<div class="crumbs"><a href="index\.html">হোম<\/a><span class="sep">›<\/span><a href="bangla\.html">বাংলা ১ম পত্র<\/a><span class="sep">›<\/span><span class="cur">MCQ টেস্ট<\/span><\/div>/);
-  assert.match(read('site/sitemap.xml'), /<url><loc>https:\/\/hsc2027\.de5\.net\/mcq-test\.html<\/loc><\/url>/);
+  assert.match(read('site/sitemap.xml'), /<url><loc>https:\/\/hsc2027\.de5\.net\/mcq-test<\/loc><\/url>/);
   assert.ok(JSON.parse(read('site/offline-manifest.json')).files.some(f => f.path === 'assets/mcq-test.js'));
 });
 

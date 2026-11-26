@@ -15,7 +15,7 @@ const snippet = `<script type="text/javascript">
     })(window, document, "clarity", "script", "zg4l4nikx2");
 </script>
 `;
-const indexed = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname.slice(1) || 'index.html');
+const indexed = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => { const name = new URL(m[1]).pathname.slice(1); return name ? name + '.html' : 'index.html'; });
 
 test('the exact Clarity snippet is inline in the head of every indexed page, once, and nowhere else', () => {
   for (const file of fs.readdirSync(site).filter(n => n.endsWith('.html'))) {

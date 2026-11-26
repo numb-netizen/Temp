@@ -24,6 +24,6 @@ test('app.js hides expired items, and every page loads the updated app.js', () =
   assert.match(js, /Date\.now\(\) >= end\) el\.hidden = true/);
   for (const f of fs.readdirSync(site).filter(n => n.endsWith('.html'))) {
     const v = /assets\/app\.js\?v=([^"]+)"/.exec(read(f));
-    if (v) assert.equal(v[1], '20261124-expiry', `${f}: no stale cached app.js without the expiry code`);
+    if (v) assert.equal(v[1], '20261126-clean-url', `${f}: no stale cached app.js without the expiry and clean-address code`);
   }
 });
