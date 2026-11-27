@@ -3,7 +3,7 @@
   "version": "0.1.0-beta.1",
   "description": "HSC 2027 study companion for Windows and Linux",
   "author": "HSC 2027 study site",
-  "license": "GPL-3.0-or-later",
+  "license": "UNLICENSED",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
