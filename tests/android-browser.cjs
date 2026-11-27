@@ -86,7 +86,10 @@ const {chromium} = require('playwright-core');
       const layout = await page.evaluate(() => {
         const box = document.querySelector('.feedback-invite').getBoundingClientRect();
         const before = document.querySelector('.marquee').getBoundingClientRect();
-        const after = document.querySelector('.feedback-invite').nextElementSibling.getBoundingClientRect();
+        // Skip items hidden by the page (e.g. an expired [data-expires] news card) when finding the next block.
+        let next = document.querySelector('.feedback-invite').nextElementSibling;
+        while (next && next.getClientRects().length === 0) next = next.nextElementSibling;
+        const after = next.getBoundingClientRect();
         return {normal: getComputedStyle(document.querySelector('.feedback-invite')).position === 'static',
           noOverlap: before.bottom <= box.top && box.bottom <= after.top,
           scrollFits: document.documentElement.scrollWidth <= innerWidth};
