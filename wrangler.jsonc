@@ -1,0 +1,11 @@
+// Cloudflare Workers Builds (hsc2027.de5.net): serve the static site folder as-is.
+// No build step and no Worker code — Cloudflare only uploads ./site as static assets.
+{
+  "name": "hsc2027",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./site",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  }
+}
