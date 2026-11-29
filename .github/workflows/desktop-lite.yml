@@ -1,13 +1,19 @@
 name: Build lightweight desktop apps
 on:
+  # Heavy app builds (emulator, Windows) run only when the app itself changes on main, or by hand.
+  # Website-only changes are covered by site-tests.yml; this keeps Actions usage modest.
   push:
-    paths: ['desktop-lite/**', 'site/**', 'tests/desktop_lite*', '.github/workflows/desktop-lite.yml']
+    branches: [main]
+    paths: ['desktop-lite/**', 'tests/desktop_lite*', '.github/workflows/desktop-lite.yml']
   workflow_dispatch:
     inputs:
       publish_beta:
         description: Publish tested Lite beta release
         type: boolean
         default: false
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:

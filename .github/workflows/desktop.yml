@@ -1,7 +1,10 @@
 name: Build desktop apps
 on:
+  # Heavy app builds (emulator, Windows) run only when the app itself changes on main, or by hand.
+  # Website-only changes are covered by site-tests.yml; this keeps Actions usage modest.
   push:
-    paths: ['desktop/**', 'site/**', 'tests/desktop*.cjs', '.github/workflows/desktop.yml']
+    branches: [main]
+    paths: ['desktop/**', 'tests/desktop*.cjs', '.github/workflows/desktop.yml']
   workflow_dispatch:
     inputs:
       publish_beta:
@@ -9,6 +12,9 @@ on:
         type: boolean
         default: false
         required: true
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
