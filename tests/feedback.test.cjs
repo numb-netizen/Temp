@@ -19,13 +19,16 @@ test('feedback stays out of navigation, with a prominent in-flow home invitation
   assert.ok(home.indexOf('feedback-invite') > home.indexOf('</header>'));
   assert.doesNotMatch(read('assets/feedback.css'), /position\s*:\s*(fixed|sticky|absolute)/);
 });
-test('feedback allows direct submission with a clear public notice and no-JavaScript fallback', () => {
+test('feedback allows direct submission with a clear private-delivery notice and no-JavaScript note', () => {
   const html = read('feedback.html');
   assert.match(html, /<form[^>]*id="feedback-form"/);
   assert.match(html, /name="title"[^>]*required[^>]*maxlength="120"/);
   assert.match(html, /name="body"[^>]*required[^>]*maxlength="500"/);
   assert.match(html, /type="submit" disabled/);
-  for (const text of ['Issue হিসেবে সবাই দেখতে পারবে','GitHub অ্যাকাউন্ট লাগে না','security/advisories/new','পাবলিক Issue-তে লিখো না']) assert.ok(html.includes(text),text);
+  for (const text of ['শুধু সাইট পরিচালকের কাছে যায়','প্রকাশ্যে দেখানো হয় না','কোনো অ্যাকাউন্ট বা লগইন লাগে না','security/advisories/new','<noscript>']) assert.ok(html.includes(text),text);
+  assert.doesNotMatch(html, /GitHub Issue|প্রকাশ্য Issue|issues\/new|Temp\/issues"/);
+  assert.match(html, /name="website"[^>]*tabindex="-1"/, 'hidden honeypot field');
+  assert.match(html, /<div hidden aria-hidden="true"><label for="feedback-website">/);
   const manifest = require('../scripts/offline-manifest.cjs').makeManifest(site).files;
   for (const asset of ['feedback.html','assets/feedback.css','assets/feedback.js']) assert.ok(manifest.some(x => x.path === asset), asset);
 });
@@ -36,4 +39,35 @@ test('security policy routes sensitive reports privately and ordinary reports pu
   assert.match(policy, /unsigned/);
   assert.match(policy, /debug build/);
   assert.match(policy, /সবার জন্য দৃশ্যমান/);
+});
+test('feedback is e-mailed through the owner\'s Apps Script and never exposes an address', async () => {
+  const js = read('assets/feedback.js');
+  assert.match(js, /https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec/);
+  assert.doesNotMatch(js, /supabase|Issue/i);
+  assert.match(js, /'Content-Type':'text\/plain;charset=utf-8'/, 'simple CORS request, no preflight');
+  const gs = fs.readFileSync(path.join(__dirname,'../apps-script/feedback-mailer.gs'),'utf8');
+  assert.match(gs, /Session\.getEffectiveUser\(\)\.getEmail\(\)/);
+  const email = /[\w.+-]+@(gmail|googlemail|yahoo|outlook|hotmail)\.com/i;
+  for (const f of ['assets/feedback.js','feedback.html']) assert.doesNotMatch(read(f), email, f);
+  assert.doesNotMatch(gs, email);
+  assert.ok(!fs.existsSync(path.join(__dirname,'../supabase/functions/feedback')), 'old Supabase queue function removed');
+  // Behaviour: run the script against a fake form and fetch.
+  const handlers = {}, status = {textContent:''}, button = {disabled:true};
+  const field = v => ({value:v});
+  const form = {elements:{title:field(' ভুল '), body:field('একটি সমস্যা'), website:field('')}, querySelector:()=>button,
+    addEventListener:(t,f)=>{handlers[t]=f;}, reset(){ this.elements.title.value=''; this.elements.body.value=''; }};
+  let sent, reply = {accepted:true};
+  const ctx = {document:{getElementById:id=>id==='feedback-form'?form:status}, location:{pathname:'/feedback'}, AbortController, setTimeout, clearTimeout,
+    fetch: async (url,opts)=>{ sent={url,opts}; return {ok:true, json:async()=>reply}; }};
+  vm.runInNewContext(js, ctx);
+  assert.equal(button.disabled,false);
+  await handlers.submit({preventDefault(){}});
+  assert.deepEqual(JSON.parse(sent.opts.body), {title:'ভুল', body:'একটি সমস্যা', site:'Temp', page:'/feedback', website:''});
+  assert.equal(sent.opts.credentials,'omit');
+  assert.match(status.textContent, /সাইট পরিচালকের কাছে পৌঁছেছে/); assert.equal(form.elements.title.value,'');
+  form.elements.title.value='x'; form.elements.body.value='y'; reply={accepted:false,error:'rate_limit'};
+  await handlers.submit({preventDefault(){}});
+  assert.match(status.textContent, /এক ঘণ্টা পরে/); assert.equal(form.elements.title.value,'x', 'text kept on failure');
+  reply={accepted:false,error:'bad_request'}; await handlers.submit({preventDefault(){}});
+  assert.match(status.textContent, /নিশ্চিত হওয়া যায়নি/);
 });

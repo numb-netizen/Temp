@@ -8,7 +8,7 @@ const files = fs.readdirSync(dir).filter(f => /\.ya?ml$/.test(f));
 
 test('no workflow runs on a timer (Actions must not act as an always-on backend)', () => {
   for (const f of files) assert.doesNotMatch(read(f), /^\s*schedule:|cron:/m, f);
-  assert.match(read('feedback-issues.yml'), /on:\n  workflow_dispatch:/);
+  assert.ok(!files.includes('feedback-issues.yml'), 'feedback goes by e-mail now, not through an Actions workflow');
 });
 
 test('heavy app builds run only on main when their own files change, and supersede older runs', () => {
