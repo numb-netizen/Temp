@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="assets/style.css?v=20261123-sync">
 <link rel="stylesheet" href="assets/heading-motion.css?v=1">
 <link rel="stylesheet" href="assets/student-group.css">
-<link rel="stylesheet" href="assets/feedback.css?v=3">
+<link rel="stylesheet" href="assets/feedback.css?v=4">
 <link rel="stylesheet" href="assets/theme.css?v=1">
 <link rel="stylesheet" href="assets/light-motion.css?v=1">
 </head>
@@ -52,13 +52,18 @@
       <div class="eyebrow">তোমার কথা গুরুত্বপূর্ণ</div>
       <h1 id="feedback-title">তোমার মতামত জানাও</h1>
       <p class="feedback-intro">কোনো ভুল, সাইট ব্যবহারের সমস্যা অথবা নতুন ধারণা? নিচে লিখে জানাও। তোমার পরামর্শ আমাদের সাইটকে আরও ভালো করতে সাহায্য করবে।</p>
-      <div class="feedback-notice"><strong>কোথায় যায়:</strong> তোমার লেখা শুধু সাইট পরিচালকের কাছে যায়, সাইটে বা অন্য কোথাও প্রকাশ্যে দেখানো হয় না। তোমার নাম বা পরিচয় জানা যায় না, তাই আলাদা করে উত্তর দেওয়া সম্ভব নয়। তবু ফোন নম্বর, রোল নম্বর, পাসওয়ার্ড বা ব্যক্তিগত তথ্য লিখো না।</div>
+      <div class="feedback-notice"><strong>কোথায় যায়:</strong> তোমার লেখা শুধু সাইট পরিচালকের কাছে যায়, সাইটে বা অন্য কোথাও প্রকাশ্যে দেখানো হয় না। চাইলে নিচে তোমার নাম ও ইমেইল দিতে পারো, তাহলে দরকার হলে সাইট পরিচালক তোমার সঙ্গে যোগাযোগ করতে পারবেন। না দিলেও মতামত পাঠানো যাবে। পাসওয়ার্ড বা অন্যের তথ্য দিও না।</div>
       <form class="feedback-form" id="feedback-form" data-clarity-mask="True">
         <label for="feedback-title-input">বিষয় <span aria-hidden="true">*</span></label>
         <input id="feedback-title-input" name="title" type="text" required maxlength="120" placeholder="যেমন: ট্র্যাকারে সমস্যা" autocomplete="off">
         <label for="feedback-body">তোমার মতামত <span aria-hidden="true">*</span></label>
         <textarea id="feedback-body" name="body" required maxlength="500" rows="7" placeholder="কী সমস্যা হয়েছে বা কী পরিবর্তন চাইছো?" aria-describedby="feedback-help"></textarea>
-        <p id="feedback-help" class="feedback-help">সর্বোচ্চ ৫০০ অক্ষর। সংবেদনশীল বা ব্যক্তিগত তথ্য দিও না।</p>
+        <p id="feedback-help" class="feedback-help">সর্বোচ্চ ৫০০ অক্ষর।</p>
+        <label for="feedback-name">তোমার নাম <span class="feedback-optional">(ঐচ্ছিক)</span></label>
+        <input id="feedback-name" name="name" type="text" maxlength="60" placeholder="যেমন: রাহিম" autocomplete="name">
+        <label for="feedback-email">তোমার ইমেইল <span class="feedback-optional">(ঐচ্ছিক)</span></label>
+        <input id="feedback-email" name="email" type="email" maxlength="100" placeholder="যোগাযোগ চাইলে ইমেইল দাও" autocomplete="email" inputmode="email" aria-describedby="feedback-contact-help">
+        <p id="feedback-contact-help" class="feedback-help">যোগাযোগ চাইলে দিতে পারো। নাম ও ইমেইল শুধু সাইট পরিচালক দেখবেন, কোথাও প্রকাশ করা হবে না।</p>
         <div hidden aria-hidden="true"><label for="feedback-website">ওয়েবসাইট (খালি রাখো)</label><input id="feedback-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
         <button class="btn btn-p" type="submit" disabled>মতামত পাঠাও</button>
         <p id="feedback-status" role="status" aria-live="polite"></p>
@@ -104,7 +109,7 @@
     <p class="ict-inspiration" id="ict-inspiration">ICT চতুর্থ অধ্যায় থেকে অনুপ্রাণিত হয়ে বানানো</p>
   </div>
 </footer>
-<script src="assets/feedback.js?v=3"></script>
+<script src="assets/feedback.js?v=4"></script>
 <script src="assets/app.js?v=20261126-clean-url"></script>
 </body>
 </html>
