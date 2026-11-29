@@ -9,7 +9,7 @@ const honours = read('honours-info.html');
 const routine = read('college-routine.html');
 
 test('booklet profile and weekly vigilance teams are paired correctly', () => {
-  for (const text of ['১৮ অক্টোবর ১৯৬৯', '৬ এপ্রিল ১৯৭০', '২৮ অক্টোবর ১৯৮৬', 'চুনারুঘাটের পুরাতন হাসপাতাল ভবন', '০২৯৯৬৬০৮৪৫৯', 'chunarughatgovtcollege@yahoo.com']) assert.ok(info.includes(text), text);
+  for (const text of ['১৮ অক্টোবর ১৯৬৯', '৬ এপ্রিল ১৯৭০', '২৮ অক্টোবর ১৯৮৬', 'চুনারুঘাটের পুরাতন হাসপাতাল ভবন', '০২৯৯৬৬০৮৪৫৯', 'data-user="chunarughatgovtcollege" data-domain="yahoo.com"']) assert.ok(info.includes(text), text);
   const cards = [...info.matchAll(/<article class="vigilance-card"><h3>(.*?)<\/h3>(.*?)<\/article>/g)];
   const teams = [
     ['রবিবার', 'মোঃ রবিউল হোসেন', 'জুয়েল কৈরী'],
@@ -63,4 +63,18 @@ test('booklet source is labelled at the original photo, not at the top of the pa
     assert.doesNotMatch(head, /নেওয়া|booklet|পৃষ্ঠা/, page);
   }
   assert.doesNotMatch(routine, /source-tag|পৃষ্ঠা ৪৬ থেকে লেখা|পৃষ্ঠা ৪৬-এর ছবি থেকে/);
+});
+
+test('college e-mail is built in the browser so Cloudflare cannot rewrite the page', () => {
+  // Cloudflare Email Obfuscation replaces literal addresses with /cdn-cgi/ links.
+  // That changes the file hash, and the Android app then rejects the whole site update.
+  const manifest = JSON.parse(read('offline-manifest.json')).files.map(f => f.path);
+  const email = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
+  for (const f of manifest.filter(p => /\.(html|js|css|svg)$/.test(p))) assert.doesNotMatch(read(f), email, f);
+  const vm = require('node:vm');
+  const script = info.match(/<script>(\(function\(a\)\{[^<]*)<\/script>/)[1];
+  const a = {dataset:{user:'chunarughatgovtcollege', domain:'yahoo.com'}, href:'', textContent:''};
+  vm.runInNewContext(script, {document:{querySelector:s => s === '.college-mail' ? a : null}, String});
+  assert.equal(a.href, 'mailto:chunarughatgovtcollege@yahoo.com');
+  assert.equal(a.textContent, 'chunarughatgovtcollege@yahoo.com');
 });
