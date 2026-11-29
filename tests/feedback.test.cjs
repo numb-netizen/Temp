@@ -29,6 +29,14 @@ test('feedback allows direct submission with a clear private-delivery notice and
   assert.doesNotMatch(html, /GitHub Issue|প্রকাশ্য Issue|issues\/new|Temp\/issues"/);
   assert.match(html, /name="website"[^>]*tabindex="-1"/, 'hidden honeypot field');
   assert.match(html, /<div hidden aria-hidden="true"><label for="feedback-website">/);
+  // Separate, optional name and e-mail boxes so the owner can reply if the visitor wants.
+  const name = html.match(/<input id="feedback-name"[^>]*>/)[0], email = html.match(/<input id="feedback-email"[^>]*>/)[0];
+  assert.match(name, /name="name"/); assert.match(name, /autocomplete="name"/); assert.doesNotMatch(name, /required/);
+  assert.match(email, /type="email"/); assert.match(email, /autocomplete="email"/); assert.doesNotMatch(email, /required/);
+  assert.match(html, /<label for="feedback-name">[^<]*<span class="feedback-optional">\(ঐচ্ছিক\)<\/span>/);
+  assert.match(html, /<label for="feedback-email">[^<]*<span class="feedback-optional">\(ঐচ্ছিক\)<\/span>/);
+  assert.ok(html.includes('যোগাযোগ চাইলে'));
+  assert.doesNotMatch(html, /ব্যক্তিগত তথ্য লিখো না|উত্তর দেওয়া সম্ভব নয়/);
   const manifest = require('../scripts/offline-manifest.cjs').makeManifest(site).files;
   for (const asset of ['feedback.html','assets/feedback.css','assets/feedback.js']) assert.ok(manifest.some(x => x.path === asset), asset);
 });
@@ -47,6 +55,7 @@ test('feedback is e-mailed through the owner\'s Apps Script and never exposes an
   assert.match(js, /'Content-Type':'text\/plain;charset=utf-8'/, 'simple CORS request, no preflight');
   const gs = fs.readFileSync(path.join(__dirname,'../apps-script/feedback-mailer.gs'),'utf8');
   assert.match(gs, /Session\.getEffectiveUser\(\)\.getEmail\(\)/);
+  assert.match(gs, /if \(emailOk\) mail\.replyTo = email;/);
   const email = /[\w.+-]+@(gmail|googlemail|yahoo|outlook|hotmail)\.com/i;
   for (const f of ['assets/feedback.js','feedback.html']) assert.doesNotMatch(read(f), email, f);
   assert.doesNotMatch(gs, email);
@@ -54,7 +63,7 @@ test('feedback is e-mailed through the owner\'s Apps Script and never exposes an
   // Behaviour: run the script against a fake form and fetch.
   const handlers = {}, status = {textContent:''}, button = {disabled:true};
   const field = v => ({value:v});
-  const form = {elements:{title:field(' ভুল '), body:field('একটি সমস্যা'), website:field('')}, querySelector:()=>button,
+  const form = {elements:{title:field(' ভুল '), body:field('একটি সমস্যা'), name:field(' রাহিম '), email:field('rahim@example.org'), website:field('')}, querySelector:()=>button,
     addEventListener:(t,f)=>{handlers[t]=f;}, reset(){ this.elements.title.value=''; this.elements.body.value=''; }};
   let sent, reply = {accepted:true};
   const ctx = {document:{getElementById:id=>id==='feedback-form'?form:status}, location:{pathname:'/feedback'}, AbortController, setTimeout, clearTimeout,
@@ -62,12 +71,16 @@ test('feedback is e-mailed through the owner\'s Apps Script and never exposes an
   vm.runInNewContext(js, ctx);
   assert.equal(button.disabled,false);
   await handlers.submit({preventDefault(){}});
-  assert.deepEqual(JSON.parse(sent.opts.body), {title:'ভুল', body:'একটি সমস্যা', site:'Temp', page:'/feedback', website:''});
+  assert.deepEqual(JSON.parse(sent.opts.body), {title:'ভুল', body:'একটি সমস্যা', name:'রাহিম', email:'rahim@example.org', site:'Temp', page:'/feedback', website:''});
   assert.equal(sent.opts.credentials,'omit');
   assert.match(status.textContent, /সাইট পরিচালকের কাছে পৌঁছেছে/); assert.equal(form.elements.title.value,'');
   form.elements.title.value='x'; form.elements.body.value='y'; reply={accepted:false,error:'rate_limit'};
   await handlers.submit({preventDefault(){}});
   assert.match(status.textContent, /এক ঘণ্টা পরে/); assert.equal(form.elements.title.value,'x', 'text kept on failure');
+  sent=null; form.elements.email.value='not-an-email'; await handlers.submit({preventDefault(){}});
+  assert.equal(sent, null, 'invalid e-mail is caught before sending'); assert.match(status.textContent, /ইমেইল ঠিকানাটি ঠিক নেই/);
+  form.elements.email.value=''; form.elements.name.value='';
   reply={accepted:false,error:'bad_request'}; await handlers.submit({preventDefault(){}});
+  assert.equal(JSON.parse(sent.opts.body).email, '', 'contact details stay optional');
   assert.match(status.textContent, /নিশ্চিত হওয়া যায়নি/);
 });

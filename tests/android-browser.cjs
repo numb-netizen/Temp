@@ -108,7 +108,7 @@ const {chromium} = require('playwright-core');
         page.waitForRequest(req => req.url().startsWith('https://script.google.com/macros/s/') && req.method() === 'POST'),
         page.locator('.feedback-form button').click()
       ]);
-      assert.deepEqual(JSON.parse(request.postData()), {title:'ট্র্যাকারের সমস্যা', body:'পেজটি খোলে না & আমি সাহায্য চাই।', site:'Temp', page:'/feedback.html', website:''});
+      assert.deepEqual(JSON.parse(request.postData()), {title:'ট্র্যাকারের সমস্যা', body:'পেজটি খোলে না & আমি সাহায্য চাই।', name:'', email:'', site:'Temp', page:'/feedback.html', website:''});
       assert.match(request.headers()['content-type'], /^text\/plain/);
       await page.getByRole('status').getByText('সাইট পরিচালকের কাছে পৌঁছেছে', {exact:false}).waitFor();
       assert.equal(await page.locator('#feedback-body').inputValue(), '');

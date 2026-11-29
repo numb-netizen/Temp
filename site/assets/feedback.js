@@ -12,13 +12,15 @@
     event.preventDefault();
     var title = form.elements.title.value.trim(), body = form.elements.body.value.trim();
     if (!title || !body) { status.textContent = 'বিষয় ও মতামত দুটোই লিখো।'; return; }
+    var name = form.elements.name ? form.elements.name.value.trim() : '', email = form.elements.email ? form.elements.email.value.trim() : '';
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.textContent = 'ইমেইল ঠিকানাটি ঠিক নেই। ঠিক করে লেখো অথবা ঘরটি খালি রাখো।'; return; }
     button.disabled = true;
     status.textContent = 'পাঠানো হচ্ছে…';
     var controller = new AbortController();
     var timer = setTimeout(function () { controller.abort(); }, 20000);
     try {
       // text/plain keeps this a "simple" CORS request (Apps Script cannot answer preflights).
-      var payload = {title:title, body:body, site:'Temp', page:location.pathname, website:form.elements.website ? form.elements.website.value : ''};
+      var payload = {title:title, body:body, name:name, email:email, site:'Temp', page:location.pathname, website:form.elements.website ? form.elements.website.value : ''};
       var response = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(payload), signal:controller.signal, redirect:'follow', credentials:'omit'});
       var result = await response.json();
       if (result && result.error === 'rate_limit') throw new Error(RATE);
