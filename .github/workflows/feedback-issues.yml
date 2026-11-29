@@ -1,7 +1,7 @@
 name: Deliver site feedback to GitHub Issues
+# Manual only. A frequent schedule here used GitHub Actions as an always-on backend, which GitHub's
+# Actions terms do not allow; feedback waits safely in the Supabase queue until the owner runs this.
 on:
-  schedule:
-    - cron: '*/5 * * * *'
   workflow_dispatch:
 permissions:
   contents: read

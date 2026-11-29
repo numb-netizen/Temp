@@ -1,8 +1,14 @@
 name: Test Android offline mode
 on:
+  # Heavy app builds (emulator, Windows) run only when the app itself changes on main, or by hand.
+  # Website-only changes are covered by site-tests.yml; this keeps Actions usage modest.
   push:
-    paths: ['android/**', 'site/**', '.github/workflows/android-offline-test.yml']
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android-offline-test.yml']
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
