@@ -10,8 +10,8 @@
 
 রিপোর্টে প্রভাবিত পৃষ্ঠা/সংস্করণ, প্রভাব, নিরাপদে পুনরায় দেখার ধাপ এবং সম্ভব হলে প্রতিকারের ধারণা দিন। প্রকৃত ব্যবহারকারীর তথ্য বা সিস্টেমের ক্ষতি না করে পরীক্ষা করুন। গোপন তথ্য পেয়ে থাকলে সেটি রিপোর্টে সরাসরি না দিয়ে রক্ষণাবেক্ষণকারীর নিরাপদ নির্দেশনার জন্য অপেক্ষা করুন। প্রকাশের আগে সমন্বয়ের সুযোগ দিন; প্রতিকারের নির্দিষ্ট সময় বা পুরস্কারের নিশ্চয়তা দেওয়া হচ্ছে না।
 
-সাধারণ ভুল, বৈশিষ্ট্যের অনুরোধ ও সাইট-সংক্রান্ত মতামতের জন্য [মতামত পেজ](https://hsc2027.de5.net/feedback.html) বা [GitHub Issues](https://github.com/numb-netizen/Temp/issues) ব্যবহার করুন। এসব Issue **সবার জন্য দৃশ্যমান**।
+সাধারণ ভুল, বৈশিষ্ট্যের অনুরোধ ও সাইট-সংক্রান্ত মতামতের জন্য [মতামত পেজ](https://hsc2027.de5.net/feedback.html) ব্যবহার করুন; সেখানকার লেখা ইমেইলে শুধু সাইট পরিচালকের কাছে যায়। চাইলে [GitHub Issues](https://github.com/numb-netizen/Temp/issues)-ও ব্যবহার করা যায়, তবে Issue **সবার জন্য দৃশ্যমান**।
 
 ## Reporting in English
 
-Please report suspected vulnerabilities privately through [GitHub private vulnerability reporting](https://github.com/numb-netizen/Temp/security/advisories/new), not public issues. Include affected versions, impact and safe reproduction steps; do not include credentials or other people's personal data. Reports require a GitHub account. Ordinary bugs and feature requests belong in public issues. There is no guaranteed response or fix timeline or bounty.
+Please report suspected vulnerabilities privately through [GitHub private vulnerability reporting](https://github.com/numb-netizen/Temp/security/advisories/new), not public issues. Include affected versions, impact and safe reproduction steps; do not include credentials or other people's personal data. Reports require a GitHub account. Ordinary bugs and feature requests can go through the site's feedback form (delivered privately to the maintainer by e-mail) or public issues. There is no guaranteed response or fix timeline or bounty.

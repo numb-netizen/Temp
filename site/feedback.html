@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07130d">
-<meta name="description" content="HSC 2027 স্টাডি সাইট সম্পর্কে সমস্যা বা পরামর্শ জানানোর ফর্ম। মতামত GitHub Issue হিসেবে প্রকাশ্য হবে।">
+<meta name="description" content="HSC 2027 স্টাডি সাইট সম্পর্কে সমস্যা বা পরামর্শ জানানোর ফর্ম। মতামত সরাসরি সাইট পরিচালকের কাছে পৌঁছায়, প্রকাশ্যে দেখানো হয় না।">
 <link rel="canonical" href="https://hsc2027.de5.net/feedback">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="HSC 2027 — চুনারুঘাট সরকারি কলেজ">
 <meta property="og:title" content="মতামত ও সমস্যা জানাও | HSC 2027">
-<meta property="og:description" content="HSC 2027 স্টাডি সাইট সম্পর্কে সমস্যা বা পরামর্শ জানানোর ফর্ম। মতামত GitHub Issue হিসেবে প্রকাশ্য হবে।">
+<meta property="og:description" content="HSC 2027 স্টাডি সাইট সম্পর্কে সমস্যা বা পরামর্শ জানানোর ফর্ম। মতামত সরাসরি সাইট পরিচালকের কাছে পৌঁছায়, প্রকাশ্যে দেখানো হয় না।">
 <meta property="og:url" content="https://hsc2027.de5.net/feedback">
 <meta property="og:image" content="https://hsc2027.de5.net/assets/study-logo.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"হোম","item":"https://hsc2027.de5.net/"},{"@type":"ListItem","position":2,"name":"মতামত","item":"https://hsc2027.de5.net/feedback"}]}</script>
@@ -52,20 +52,20 @@
       <div class="eyebrow">তোমার কথা গুরুত্বপূর্ণ</div>
       <h1 id="feedback-title">তোমার মতামত জানাও</h1>
       <p class="feedback-intro">কোনো ভুল, সাইট ব্যবহারের সমস্যা অথবা নতুন ধারণা? নিচে লিখে জানাও। তোমার পরামর্শ আমাদের সাইটকে আরও ভালো করতে সাহায্য করবে।</p>
-      <div class="feedback-notice"><strong>প্রকাশ্য তথ্য:</strong> তোমার লেখা GitHub Issue হিসেবে সবাই দেখতে পারবে। ফোন নম্বর, রোল নম্বর, পাসওয়ার্ড বা ব্যক্তিগত তথ্য লিখো না। নিরাপত্তার দুর্বলতা নিচের গোপন রিপোর্টের পথে জানাও।</div>
+      <div class="feedback-notice"><strong>কোথায় যায়:</strong> তোমার লেখা শুধু সাইট পরিচালকের কাছে যায়, সাইটে বা অন্য কোথাও প্রকাশ্যে দেখানো হয় না। তোমার নাম বা পরিচয় জানা যায় না, তাই আলাদা করে উত্তর দেওয়া সম্ভব নয়। তবু ফোন নম্বর, রোল নম্বর, পাসওয়ার্ড বা ব্যক্তিগত তথ্য লিখো না।</div>
       <form class="feedback-form" id="feedback-form" data-clarity-mask="True">
         <label for="feedback-title-input">বিষয় <span aria-hidden="true">*</span></label>
         <input id="feedback-title-input" name="title" type="text" required maxlength="120" placeholder="যেমন: ট্র্যাকারে সমস্যা" autocomplete="off">
         <label for="feedback-body">তোমার মতামত <span aria-hidden="true">*</span></label>
         <textarea id="feedback-body" name="body" required maxlength="500" rows="7" placeholder="কী সমস্যা হয়েছে বা কী পরিবর্তন চাইছো?" aria-describedby="feedback-help"></textarea>
         <p id="feedback-help" class="feedback-help">সর্বোচ্চ ৫০০ অক্ষর। সংবেদনশীল বা ব্যক্তিগত তথ্য দিও না।</p>
+        <div hidden aria-hidden="true"><label for="feedback-website">ওয়েবসাইট (খালি রাখো)</label><input id="feedback-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
         <button class="btn btn-p" type="submit" disabled>মতামত পাঠাও</button>
         <p id="feedback-status" role="status" aria-live="polite"></p>
       </form>
-      <p class="feedback-note">GitHub অ্যাকাউন্ট লাগে না। পাঠানোর পর মতামত গ্রহণ করা হলে তা কিছু সময় পরে প্রকাশ্য Issue হিসেবে যুক্ত হবে; ইন্টারনেট প্রয়োজন। স্প্যাম ঠেকাতে পাঠানোর সংখ্যা সীমিত।</p>
-      <div class="feedback-next"><a href="https://github.com/numb-netizen/Temp/issues" target="_blank" rel="noopener noreferrer">আগের মতামত ও Issue দেখো ↗</a></div>
-      <p class="feedback-security"><strong>নিরাপত্তাজনিত দুর্বলতা?</strong> পাবলিক Issue-তে লিখো না। <a href="https://github.com/numb-netizen/Temp/security/advisories/new" target="_blank" rel="noopener noreferrer">গোপনে নিরাপত্তা রিপোর্ট পাঠাও ↗</a></p>
-      <noscript><p>সরাসরি পাঠাতে JavaScript দরকার। বিকল্প হিসেবে <a href="https://github.com/numb-netizen/Temp/issues/new" target="_blank" rel="noopener noreferrer">সরাসরি GitHub-এ Issue খুলতে পারো ↗</a>।</p></noscript>
+      <p class="feedback-note">কোনো অ্যাকাউন্ট বা লগইন লাগে না। পাঠানোর সঙ্গে সঙ্গে মতামত সাইট পরিচালকের কাছে পৌঁছায়; ইন্টারনেট প্রয়োজন। স্প্যাম ঠেকাতে ঘণ্টায় পাঠানোর সংখ্যা সীমিত।</p>
+      <p class="feedback-security"><strong>নিরাপত্তাজনিত দুর্বলতা?</strong> বিস্তারিত এই ফর্মে না লিখে <a href="https://github.com/numb-netizen/Temp/security/advisories/new" target="_blank" rel="noopener noreferrer">গোপনে নিরাপত্তা রিপোর্ট পাঠাও ↗</a></p>
+      <noscript><p>মতামত পাঠাতে ব্রাউজারে JavaScript চালু করতে হবে।</p></noscript>
     </section>
   </div>
 </main>
@@ -104,7 +104,7 @@
     <p class="ict-inspiration" id="ict-inspiration">ICT চতুর্থ অধ্যায় থেকে অনুপ্রাণিত হয়ে বানানো</p>
   </div>
 </footer>
-<script src="assets/feedback.js?v=2"></script>
+<script src="assets/feedback.js?v=3"></script>
 <script src="assets/app.js?v=20261126-clean-url"></script>
 </body>
 </html>
