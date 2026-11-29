@@ -96,8 +96,26 @@ test('every indexed sub-page mirrors its visible breadcrumb trail as valid Bread
 
 test('home page title leads with the searched name instead of the word "হোম"', () => {
   const html = read('index.html');
-  assert.match(html, /<title>HSC 2027 স্টাডি প্ল্যাটফর্ম — চুনারুঘাট সরকারি কলেজ, হবিগঞ্জ<\/title>/);
+  assert.match(html, /<title>চুনারুঘাট HSC 2027 — স্টাডি প্ল্যাটফর্ম, চুনারুঘাট সরকারি কলেজ, হবিগঞ্জ<\/title>/);
   assert.match(html, /name="description" content="[^"]*Chunarughat Government College, Habiganj[^"]*"/);
   const site = JSON.parse(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema\.org","@type":"WebSite".*?)<\/script>/.exec(html)[1]);
   assert.ok(site.alternateName.includes('HSC 2027 Chunarughat Government College'));
+});
+
+test('one concise, unique site name is used consistently so Google can show it instead of the domain', () => {
+  const name = 'চুনারুঘাট HSC 2027';
+  const html = read('index.html');
+  const site = JSON.parse(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema\.org","@type":"WebSite".*?)<\/script>/.exec(html)[1]);
+  assert.equal(site.name, name);
+  assert.equal(site.url, 'https://hsc2027.de5.net/');
+  assert.equal(site.alternateName[0], 'Chunarughat HSC 2027');
+  assert.ok(html.includes(`<title>${name} — `), 'home title starts with the site name');
+  const dir = path.join(__dirname, '../site');
+  for (const f of fs.readdirSync(dir).filter(n => n.endsWith('.html'))) {
+    const page = fs.readFileSync(path.join(dir, f), 'utf8');
+    const og = /og:site_name" content="([^"]*)"/.exec(page);
+    if (og) assert.equal(og[1], name, f);
+    const title = /<title>([^<]*)<\/title>/.exec(page);
+    if (title && f !== 'index.html' && title[1].includes('|')) assert.ok(title[1].endsWith('| ' + name), f + ': ' + title[1]);
+  }
 });
