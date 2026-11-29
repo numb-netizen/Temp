@@ -71,11 +71,11 @@ const {chromium} = require('playwright-core');
     // Intercept submissions so tests never create an issue.
     for (const width of [320, 360, 768, 1201, 1440]) {
       const page = await browser.newPage({viewport:{width, height:720}});
-      let feedbackStatus = 429;
+      let feedbackOk = false;
       await page.context().route('**/*', route => {
         const url = new URL(route.request().url());
         if (url.origin === 'http://127.0.0.1:8765') return route.continue();
-        if (url.origin === 'https://cciwbmtmlrlgpgewiaqk.supabase.co' && url.pathname === '/functions/v1/feedback/submit') return route.fulfill({status:feedbackStatus, contentType:'application/json', headers:{'access-control-allow-origin':'*'}, body:feedbackStatus === 202 ? '{"accepted":true}' : '{"error":"rate_limit"}'});
+        if (url.origin === 'https://script.google.com' && /^\/macros\/s\/[\w-]+\/exec$/.test(url.pathname)) return route.fulfill({status:200, contentType:'application/json', headers:{'access-control-allow-origin':'*'}, body:feedbackOk ? '{"accepted":true}' : '{"accepted":false,"error":"rate_limit"}'});
         return route.abort();
       });
       await page.goto('http://127.0.0.1:8765/index.html');
@@ -103,13 +103,14 @@ const {chromium} = require('playwright-core');
       await page.locator('.feedback-form button').click();
       await page.getByRole('status').getByText('এক ঘণ্টা পরে আবার চেষ্টা করো', {exact:false}).waitFor();
       assert.equal(await page.locator('#feedback-body').inputValue(), 'পেজটি খোলে না & আমি সাহায্য চাই।');
-      feedbackStatus = 202;
+      feedbackOk = true;
       const [request] = await Promise.all([
-        page.waitForRequest(req => req.url().endsWith('/functions/v1/feedback/submit') && req.method() === 'POST'),
+        page.waitForRequest(req => req.url().startsWith('https://script.google.com/macros/s/') && req.method() === 'POST'),
         page.locator('.feedback-form button').click()
       ]);
-      assert.deepEqual(request.postDataJSON(), {title:'ট্র্যাকারের সমস্যা', body:'পেজটি খোলে না & আমি সাহায্য চাই।'});
-      await page.getByRole('status').getByText('তোমার মতামত গ্রহণ করা হয়েছে।', {exact:false}).waitFor();
+      assert.deepEqual(JSON.parse(request.postData()), {title:'ট্র্যাকারের সমস্যা', body:'পেজটি খোলে না & আমি সাহায্য চাই।', site:'Temp', page:'/feedback.html', website:''});
+      assert.match(request.headers()['content-type'], /^text\/plain/);
+      await page.getByRole('status').getByText('সাইট পরিচালকের কাছে পৌঁছেছে', {exact:false}).waitFor();
       assert.equal(await page.locator('#feedback-body').inputValue(), '');
       await page.locator('.theme-toggle').click();
       assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
@@ -121,7 +122,7 @@ const {chromium} = require('playwright-core');
       const page = await browser.newPage({javaScriptEnabled:false, viewport:{width:360,height:720}});
       await page.goto('http://127.0.0.1:8765/feedback.html');
       assert.equal(await page.locator('.feedback-form button').isDisabled(), true);
-      assert.equal(await page.locator('noscript a[href="https://github.com/numb-netizen/Temp/issues/new"]').count(), 1);
+      assert.match(await page.locator('noscript').innerText(), /JavaScript চালু করতে হবে/);
       await page.close();
     }
     // Search crawlers and users without scripting must see the content, not opacity-zero sections.
