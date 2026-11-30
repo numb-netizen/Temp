@@ -23,7 +23,7 @@ test('college class routine is available as an accessible table alongside the or
   const sunday = days[0][2];
   assert.match(sunday, /<td rowspan="3" class="rt-common">বাংলা<\/td><td rowspan="3" class="rt-common">আইসিটি<\/td><td rowspan="3" class="rt-common">ইংরেজি<\/td>/);
   assert.match(days[4][2], /<th scope="row" class="rt-dept">ব্যবসায় শিক্ষা<\/th><td>হিসাববিজ্ঞান<\/td><td>উৎপাদন ব্যবস্থাপনা ও বিপণন<\/td>/);
-  assert.ok(html.includes('src="assets/college-booklet/class-routine.jpg"'));
+  assert.ok(html.includes('src="assets/college-booklet/class-routine.webp"'));
 });
 
 test('English second-paper items are tracked with the same keys on the tracker and subject page', () => {

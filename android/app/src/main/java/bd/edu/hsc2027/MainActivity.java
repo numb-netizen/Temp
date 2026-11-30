@@ -11,6 +11,7 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.NetworkRequest;
 import android.net.http.SslError;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -46,6 +47,9 @@ public final class MainActivity extends Activity {
     private final AtomicBoolean checking = new AtomicBoolean(false);
     private ConnectivityManager connectivity;
     private ConnectivityManager.NetworkCallback networkCallback;
+    // Android 13+ back handling (required for predictive back when targeting Android 16).
+    private Object backCallback;
+    private boolean backRegistered;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -102,6 +106,9 @@ public final class MainActivity extends Activity {
                     return siteStore.response(request.getUrl().getPath(), request.getMethod());
                 }
                 return null; // External services, including Supabase, still require the network.
+            }
+            @Override public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+                syncBackHandling();
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 if (!request.isForMainFrame()) return false;
@@ -238,9 +245,27 @@ public final class MainActivity extends Activity {
     }
     private int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
 
-    @Override public void onBackPressed() {
+    @Override public void onBackPressed() { // Android 12 and older.
         if (webView.canGoBack()) { offline.setVisibility(View.GONE); webView.goBack(); }
         else super.onBackPressed();
+    }
+
+    /** Intercept back only while the page history can go back; otherwise the system closes the app. */
+    private void syncBackHandling() {
+        if (Build.VERSION.SDK_INT < 33 || webView == null || isDestroyed()) return;
+        boolean wanted = webView.canGoBack();
+        if (wanted == backRegistered) return;
+        if (backCallback == null) {
+            backCallback = (android.window.OnBackInvokedCallback) () -> {
+                offline.setVisibility(View.GONE);
+                if (webView.canGoBack()) webView.goBack();
+                syncBackHandling();
+            };
+        }
+        android.window.OnBackInvokedCallback callback = (android.window.OnBackInvokedCallback) backCallback;
+        if (wanted) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, callback);
+        else getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(callback);
+        backRegistered = wanted;
     }
     @Override protected void onSaveInstanceState(Bundle state) {
         webView.saveState(state);

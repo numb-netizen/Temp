@@ -64,3 +64,16 @@ test('all indexable pages can be discovered through ordinary links from the home
   }
   for (const url of pages) assert.ok(visited.has(filename(url)),`unreachable: ${url.href}`);
 });
+
+test('the privacy policy needed for Google Play is public, linked from every footer and covers the app', () => {
+  const fs = require('node:fs'); const path = require('node:path');
+  const dir = path.join(__dirname, '..', 'site');
+  const page = fs.readFileSync(path.join(dir, 'privacy.html'), 'utf8');
+  for (const term of ['bd.edu.hsc2027', 'Microsoft Clarity', 'Google Apps Script', 'Supabase', 'localStorage', 'মুছে']) assert.ok(page.includes(term), term);
+  assert.doesNotMatch(page, /noindex/);
+  assert.doesNotMatch(page, /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/, 'no email address in the policy');
+  for (const name of fs.readdirSync(dir).filter(n => n.endsWith('.html'))) {
+    const html = fs.readFileSync(path.join(dir, name), 'utf8');
+    if (html.includes('href="feedback.html">💬')) assert.ok(html.includes('href="privacy.html"'), name);
+  }
+});

@@ -3,6 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const allowed = /\.(?:html|css|js|png|jpe?g|webp|gif|svg|woff2?)$/i;
+// Website-only files (social-share image) that no page displays; kept out of the app to save space.
+// Keep in sync with ignoreAssetsPattern in android/app/build.gradle.
+const webOnly = new Set(['assets/study-logo.png']);
 // A safe name to suggest when an uploaded file has spaces, apostrophes or other characters in its name.
 function suggestName(rel) {
   return rel.split('/').map(part => part.replace(/['’]/g, '').replace(/[^A-Za-z0-9_.-]+/g, '-').replace(/-+/g, '-').replace(/^[-.]+|-+(?=\.[^.]+$)|-+$/g, '').toLowerCase() || 'file').join('/');
@@ -15,7 +18,7 @@ function makeManifest(root) {
       const rel = prefix + entry.name;
       if (!/^[A-Za-z0-9_.\/-]+$/.test(rel) || entry.name.startsWith('.')) throw new Error(`Unsafe path: ${rel} — site files may only use English letters, digits, "-", "_" and "." (no spaces or apostrophes), e.g. ${suggestName(rel)}`);
       if (entry.isDirectory()) walk(path.join(dir, entry.name), rel + '/');
-      else if (entry.isFile() && allowed.test(rel)) {
+      else if (entry.isFile() && allowed.test(rel) && !webOnly.has(rel)) {
         const data = fs.readFileSync(path.join(dir, entry.name));
         files.push({path: rel, size: data.length, sha256: crypto.createHash('sha256').update(data).digest('hex')});
       }
@@ -31,4 +34,4 @@ if (require.main === module) {
   fs.writeFileSync(path.join(root, 'offline-manifest.json'), data);
   console.log(`Offline update manifest: ${JSON.parse(data).files.length} files`);
 }
-module.exports = {makeManifest, suggestName};
+module.exports = {makeManifest, suggestName, webOnly};

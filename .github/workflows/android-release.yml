@@ -1,12 +1,13 @@
 name: Release signed Android app
 
-# Manual only: one build, then signing with the maintainer's persistent key.
+# Manual only: one build (APK for direct download + AAB for Google Play), then signing with the
+# maintainer's persistent key.
 # A persistent key lets every later version install over the previous one without uninstalling.
 on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Publish the signed APK as a GitHub prerelease
+        description: Publish the signed APK and Play bundle as a GitHub prerelease and GitHub Package
         type: boolean
         default: true
 
@@ -18,10 +19,12 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  VERSION_NAME: '1.4'
-  VERSION_CODE: '5'
-  RELEASE_TAG: android-v1.4-beta
-  APK_FILE: HSC-2027-v1.4-beta.apk
+  VERSION_NAME: '1.5'
+  VERSION_CODE: '6'
+  RELEASE_TAG: android-v1.5-beta
+  APK_FILE: HSC-2027-v1.5-beta.apk
+  AAB_FILE: HSC-2027-v1.5-play.aab
+  BUILD_TOOLS: '36.0.0'
   KEY_ALIAS: chugc-study-portal
   # Public certificate fingerprint of the persistent key shared with Web-Linked-Structure. Not a secret.
   SIGNING_CERT_SHA256: b272f92a219ddaa5e9e3b9fc25a5a3d8544080e4bb381e0c7bbe858d301a8fc8
@@ -41,24 +44,31 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
       - name: Install Android SDK components
-        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
-      - name: Build unsigned release APK
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;$BUILD_TOOLS"'
+      - name: Build unsigned release APK and Play bundle
         working-directory: android
-        run: ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+        run: ./gradlew --no-daemon testReleaseUnitTest assembleRelease bundleRelease
       - name: Check package, version and release flags
         run: |
           set -euo pipefail
           apk=android/app/build/outputs/apk/release/app-release-unsigned.apk
-          badging=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")
+          badging=$("$ANDROID_HOME/build-tools/$BUILD_TOOLS/aapt" dump badging "$apk")
           grep -F "package: name='bd.edu.hsc2027' versionCode='$VERSION_CODE' versionName='$VERSION_NAME'" <<<"$badging"
+          grep -F "targetSdkVersion:'36'" <<<"$badging"
           if grep -q "application-debuggable" <<<"$badging"; then echo '::error::Release APK is debuggable'; exit 1; fi
           if unzip -l "$apk" | grep -q '\.mp4$'; then echo '::error::Video must not be bundled'; exit 1; fi
           unzip -l "$apk" | grep -q 'assets/offline-manifest.json'
-          ls -l "$apk"
+          if unzip -l "$apk" | grep -q 'assets/study-logo\.png'; then echo '::error::Web-only image bundled'; exit 1; fi
+          aab=android/app/build/outputs/bundle/release/app-release.aab
+          test -s "$aab"
+          ls -l "$apk" "$aab"
+          echo "::notice title=Sizes::APK $(stat -c %s "$apk") bytes, AAB $(stat -c %s "$aab") bytes"
       - uses: actions/upload-artifact@v4
         with:
           name: android-unsigned
-          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          path: |
+            android/app/build/outputs/apk/release/app-release-unsigned.apk
+            android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
           retention-days: 3
 
@@ -70,9 +80,10 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      packages: write
     steps:
       - name: Install signing tools before secrets are used
-        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;$BUILD_TOOLS"'
       - uses: actions/download-artifact@v4
         with:
           name: android-unsigned
@@ -123,21 +134,27 @@ jobs:
             [ "$(wc -l <<<"$aliases")" = 1 ] && [ -n "$aliases" ] || { echo "$aliases" > "$err"; fail 'key alias not found'; }
             alias="$aliases"
           fi
-          bt="$ANDROID_HOME/build-tools/35.0.0"
+          bt="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
           "$bt/zipalign" -f 4 unsigned/app-release-unsigned.apk aligned.apk 2>"$err" || fail zipalign
           "$bt/apksigner" sign --ks "$ks" --ks-type PKCS12 --ks-pass env:KS_PASS \
             --ks-key-alias "$alias" --out "$APK_FILE" aligned.apk 2>"$err" || fail apksigner
+          # Google Play upload bundle: AABs are signed with jarsigner, same key.
+          jarsigner -keystore "$ks" -storetype PKCS12 -storepass:env KS_PASS -sigalg SHA256withRSA -digestalg SHA-256 \
+            -signedjar "$AAB_FILE" unsigned/app-release.aab "$alias" > "$err" 2>&1 || fail jarsigner
           rm -f "$ks" aligned.apk
       - name: Verify signature matches the pinned persistent certificate
         run: |
           set -euo pipefail
-          bt="$ANDROID_HOME/build-tools/35.0.0"
+          bt="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
           "$bt/zipalign" -c 4 "$APK_FILE"
           "$bt/apksigner" verify --verbose --print-certs "$APK_FILE" | tee signature.txt
           grep -F "Signer #1 certificate SHA-256 digest: $SIGNING_CERT_SHA256" signature.txt
           if grep -q 'CN=Android Debug' signature.txt; then echo '::error::Debug-signed'; exit 1; fi
           "$bt/aapt" dump badging "$APK_FILE" | grep -F "versionCode='$VERSION_CODE' versionName='$VERSION_NAME'"
-          sha256sum "$APK_FILE" > SHA256SUMS.txt
+          jarsigner -verify "$AAB_FILE" | grep -F 'jar verified.'
+          aab_cert=$(keytool -printcert -jarfile "$AAB_FILE" | grep -m1 'SHA256:' | sed 's/.*SHA256: *//; s/://g' | tr 'A-F' 'a-f')
+          [ "$aab_cert" = "$SIGNING_CERT_SHA256" ] || { echo "::error::AAB signer $aab_cert does not match"; exit 1; }
+          sha256sum "$APK_FILE" "$AAB_FILE" > SHA256SUMS.txt
           cat SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
           echo "::notice title=Signed APK::$(cat SHA256SUMS.txt) signer $SIGNING_CERT_SHA256"
       - uses: actions/upload-artifact@v4
@@ -145,6 +162,7 @@ jobs:
           name: android-signed
           path: |
             ${{ env.APK_FILE }}
+            ${{ env.AAB_FILE }}
             SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
@@ -159,13 +177,38 @@ jobs:
           cat > notes.md <<NOTES
           # HSC 2027 Android $VERSION_NAME beta
 
-          স্থায়ী key দিয়ে sign করা release APK (debug নয়)। এখন থেকে পরের সব সংস্করণ এর ওপরেই আপডেট হবে, আনইনস্টল লাগবে না।
+          - **\`$APK_FILE\`**: সরাসরি ফোনে ইনস্টলের জন্য। 1.4-এর ওপর আনইনস্টল ছাড়াই আপডেট হয়।
+          - **\`$AAB_FILE\`**: Google Play Console-এ আপলোডের জন্য (ফোনে সরাসরি ইনস্টল হয় না)।
 
-          **1.3 বা আগের সংস্করণ থেকে আসলে একবার আনইনস্টল করতে হবে।** পুরোনো APK-গুলো প্রতিবার আলাদা অস্থায়ী debug key দিয়ে sign করা ছিল, তাই Android সেগুলোর ওপর নতুন অ্যাপ বসাতে দেয় না। আনইনস্টলের আগে পুরোনো অ্যাপে ট্র্যাকার পেজের **অগ্রগতির ব্যাকআপ** থেকে কোড কপি করে রাখো, নতুন অ্যাপে সেই কোড দিয়ে ফিরিয়ে আনো।
+          নতুন: Android 16 (API 36) target, নতুন back gesture, ছোট আকার (অপ্রয়োজনীয় ছবি বাদ, ছবি অপ্টিমাইজ)।
 
-          নতুন: শুধু বদলানো ফাইল নামায়, ব্যর্থ হলে আবার চেষ্টা করে, আর নামানো আপডেট পরের বার খুললে নিজে থেকেই চালু হয়।
+          1.3 বা আগের সংস্করণ থেকে এলে একবার আনইনস্টল লাগবে; আগে ট্র্যাকারের **অগ্রগতির ব্যাকআপ** কোড রেখে দাও।
+
+          GitHub Packages: \`ghcr.io/numb-netizen/hsc-2027-android:$RELEASE_TAG\`
 
           Signing certificate SHA-256: \`$SIGNING_CERT_SHA256\`
           NOTES
-          gh release create "$RELEASE_TAG" "$APK_FILE" SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease \
+          gh release create "$RELEASE_TAG" "$APK_FILE" "$AAB_FILE" SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease \
             --title "HSC 2027 Android $VERSION_NAME beta" --notes-file notes.md
+      - name: Set up ORAS for GitHub Packages
+        if: inputs.publish
+        uses: oras-project/setup-oras@v1
+        with:
+          version: 1.2.2
+      - name: Publish the same files to GitHub Packages
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          repo="ghcr.io/$owner/hsc-2027-android"
+          printf '%s' "$GH_TOKEN" | oras login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          if oras manifest fetch "$repo:$RELEASE_TAG" >/dev/null 2>&1; then echo "::error::Package tag $RELEASE_TAG exists"; exit 1; fi
+          oras push "$repo:$RELEASE_TAG,latest" --artifact-type application/vnd.android.package-archive \
+            --annotation "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --annotation "org.opencontainers.image.description=HSC 2027 Android $VERSION_NAME beta (signed APK + Play bundle)" \
+            --annotation "org.opencontainers.image.version=$VERSION_NAME" \
+            "$APK_FILE:application/vnd.android.package-archive" "$AAB_FILE:application/octet-stream" SHA256SUMS.txt:text/plain
+          oras manifest fetch "$repo:$RELEASE_TAG" >/dev/null
+          echo "::notice title=GitHub Package::$repo:$RELEASE_TAG"

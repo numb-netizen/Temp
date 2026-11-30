@@ -45,7 +45,7 @@ test('each photographed page and new page is referenced and included in the offl
   for (const [page, images] of [['college-info.html', ['college-profile','vigilance']], ['honours-info.html', ['honours-bangla','honours-history']], ['college-routine.html', ['class-routine']]]) {
     assert.ok(files.includes(page), page);
     for (const image of images) {
-      const file = `assets/college-booklet/${image}.jpg`;
+      const file = `assets/college-booklet/${image}.${image === 'class-routine' ? 'webp' : 'jpg'}`;
       assert.ok(read(page).includes(`src="${file}"`), file);
       assert.ok(files.includes(file), file);
     }
