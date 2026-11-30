@@ -73,3 +73,14 @@ test('only the explicit HSC app marker sets the presentation class', () => {
   assert.equal(classes(webview + ' FakeHSC2027App').has('hsc-android-app'), false);
   assert.equal(classes('Mozilla/5.0 (Linux; Android 13) Chrome/120 Mobile Safari/537.36').size, 0);
 });
+
+test('emulator tests only reference site assets that still exist', () => {
+  const fs = require('node:fs'); const path = require('node:path');
+  const dir = path.join(__dirname, '..', 'android/app/src/androidTest/java/bd/edu/hsc2027');
+  for (const name of fs.readdirSync(dir)) {
+    const src = fs.readFileSync(path.join(dir, name), 'utf8');
+    for (const [, asset] of src.matchAll(/(assets\/[\w./-]+\.(?:jpe?g|png|webp|css|js))/g)) {
+      assert.ok(fs.existsSync(path.join(__dirname, '..', 'site', asset)), `${name}: ${asset}`);
+    }
+  }
+});
