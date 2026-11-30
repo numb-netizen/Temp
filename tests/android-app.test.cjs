@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const site = path.join(__dirname, '..', 'site');
-const apk = 'https://github.com/numb-netizen/Temp/releases/download/android-v1.3-beta/HSC-2027-v1.3-beta-debug.apk';
+const apk = 'https://github.com/numb-netizen/Temp/releases/download/android-v1.4-beta/HSC-2027-v1.4-beta.apk';
 
 test('every page has a working app link inside its navigation and footer', () => {
   const pages = fs.readdirSync(site).filter(name => name.endsWith('.html') && name !== 'googleb7da7b15e33059e0.html');
@@ -25,7 +25,9 @@ test('app page points to published beta and explains installation and limitation
   const page = fs.readFileSync(path.join(site, 'android-app.html'), 'utf8');
   assert.ok(page.includes(`href="${apk}"`));
   assert.match(page, /href="android-app\.html" class="active" aria-current="page"/);
-  assert.match(page, /পরীক্ষামূলক debug APK/);
+  assert.match(page, /স্থায়ী key দিয়ে sign করা পরীক্ষামূলক APK/);
+  assert.match(page, /1\.3 বা আগের অ্যাপ থাকলে একবার আনইনস্টল করতে হবে/);
+  assert.match(page, /href="tracker\.html#progress-backup"/);
   assert.match(page, /Android 6\.0 বা নতুন/);
   assert.match(page, /সাধারণ পড়াশোনা অফলাইনে/);
   assert.match(page, /ইন্টারনেট লাগবে/);
