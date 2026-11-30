@@ -63,12 +63,12 @@ jobs:
           test -s "$aab"
           ls -l "$apk" "$aab"
           echo "::notice title=Sizes::APK $(stat -c %s "$apk") bytes, AAB $(stat -c %s "$aab") bytes"
+          # One flat folder: a multi-path artifact would keep apk/ and bundle/ subfolders.
+          mkdir -p "$RUNNER_TEMP/unsigned" && cp "$apk" "$aab" "$RUNNER_TEMP/unsigned/"
       - uses: actions/upload-artifact@v4
         with:
           name: android-unsigned
-          path: |
-            android/app/build/outputs/apk/release/app-release-unsigned.apk
-            android/app/build/outputs/bundle/release/app-release.aab
+          path: ${{ runner.temp }}/unsigned/
           if-no-files-found: error
           retention-days: 3
 
@@ -139,7 +139,7 @@ jobs:
           "$bt/apksigner" sign --ks "$ks" --ks-type PKCS12 --ks-pass env:KS_PASS \
             --ks-key-alias "$alias" --out "$APK_FILE" aligned.apk 2>"$err" || fail apksigner
           # Google Play upload bundle: AABs are signed with jarsigner, same key.
-          jarsigner -keystore "$ks" -storetype PKCS12 -storepass:env KS_PASS -sigalg SHA256withRSA -digestalg SHA-256 \
+          jarsigner -keystore "$ks" -storetype PKCS12 -storepass:env KS_PASS -keypass:env KS_PASS -sigalg SHA256withRSA -digestalg SHA-256 \
             -signedjar "$AAB_FILE" unsigned/app-release.aab "$alias" > "$err" 2>&1 || fail jarsigner
           rm -f "$ks" aligned.apk
       - name: Verify signature matches the pinned persistent certificate
