@@ -66,6 +66,23 @@ public class LocalSiteStoreTest {
             try { reloaded.checkForUpdate(); fail("Missing network accepted"); }
             catch (IOException expected) { }
             assertEquals("Offline snapshot remains usable", "new home", read(reloaded.response("/", "GET").getData()));
+
+            // Only changed files are downloaded; a staged update is applied at the next start without a tap.
+            remote.put("index.html", bytes("third home"));
+            remote.put("assets/style.css", bytes("new css"));
+            remote.put("assets/app.js", bytes("new js"));
+            remote.put("offline-manifest.json", createManifest(remote));
+            java.util.List<String> requested = new java.util.ArrayList<>();
+            LocalSiteStore.Source counting = path -> { requested.add(path); return source.open(path); };
+            LocalSiteStore later = new LocalSiteStore(isolated, counting);
+            assertNotNull(later.checkForUpdate());
+            assertEquals(java.util.Arrays.asList("offline-manifest.json", "index.html"), requested);
+            assertEquals("Not applied while the page is open", "new home", read(later.response("/", "GET").getData()));
+            LocalSiteStore restarted = new LocalSiteStore(isolated, source);
+            assertEquals("third home", read(restarted.response("/", "GET").getData()));
+            int snapshots = 0;
+            for (File f : new File(root, "site-snapshots").listFiles()) if (f.isDirectory()) snapshots++;
+            assertEquals("Old snapshots are removed", 1, snapshots);
         } finally { delete(root); }
     }
     private static byte[] createManifest(Map<String, byte[]> files) throws Exception {

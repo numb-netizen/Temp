@@ -30,6 +30,7 @@ final class LocalSiteStore {
     private final Source source;
     private final File root;
     private final AtomicFile pointer;
+    private final AtomicFile pending;
     private volatile File active;
 
     LocalSiteStore(Context context) { this(context, LocalSiteStore::openRemote); }
@@ -40,6 +41,7 @@ final class LocalSiteStore {
         root = new File(context.getFilesDir(), "site-snapshots");
         root.mkdirs();
         pointer = new AtomicFile(new File(root, "active"));
+        pending = new AtomicFile(new File(root, "pending"));
         // Do not let a snapshot from an older APK silently replace its bundled content.
         int version;
         try { version = context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionCode; }
@@ -47,15 +49,38 @@ final class LocalSiteStore {
         android.content.SharedPreferences prefs = context.getSharedPreferences("offline-site", Context.MODE_PRIVATE);
         if (prefs.getInt("apk-version", -1) != version) {
             pointer.delete();
+            pending.delete();
             prefs.edit().putInt("apk-version", version).apply();
         }
-        try (InputStream input = pointer.openRead()) {
+        active = readSnapshot(pointer);
+        // An update downloaded during the previous session is applied at the next start without asking again.
+        File staged = readSnapshot(pending);
+        pending.delete();
+        if (staged != null && !staged.equals(active)) {
+            try { activate(staged); } catch (IOException ignored) { }
+        }
+        removeUnusedSnapshots();
+    }
+
+    private File readSnapshot(AtomicFile file) {
+        try (InputStream input = file.openRead()) {
             String revision = new String(readBounded(input, 128), StandardCharsets.UTF_8).trim();
             if (revision.matches("[a-f0-9]{64}")) {
                 File candidate = new File(root, revision);
-                if (new File(candidate, ".complete").isFile()) active = candidate;
+                if (new File(candidate, ".complete").isFile()) return candidate;
             }
         } catch (IOException ignored) { }
+        return null;
+    }
+
+    private void removeUnusedSnapshots() {
+        File keep = active;
+        File[] children = root.listFiles();
+        if (children == null) return;
+        for (File child : children) {
+            if (!child.isDirectory() || child.equals(keep)) continue;
+            if (child.getName().startsWith("tmp-") || child.getName().matches("[a-f0-9]{64}")) deleteTree(child);
+        }
     }
 
     WebResourceResponse response(String rawPath, String method) {
@@ -82,7 +107,7 @@ final class LocalSiteStore {
         if (current != null && current.getName().equals(manifest.revision)) return null;
         if (matches(current, manifest)) return null;
         File finalDir = new File(root, manifest.revision);
-        if (new File(finalDir, ".complete").isFile() && matches(finalDir, manifest)) return finalDir;
+        if (new File(finalDir, ".complete").isFile() && matches(finalDir, manifest)) { remember(finalDir); return finalDir; }
         File stage = new File(root, "tmp-" + UUID.randomUUID());
         if (!stage.mkdirs()) throw new IOException("Cannot create staging directory");
         boolean done = false;
@@ -91,12 +116,14 @@ final class LocalSiteStore {
                 File file = new File(stage, entry.path);
                 File parent = file.getParentFile();
                 if (!parent.isDirectory() && !parent.mkdirs()) throw new IOException("Cannot create directory");
-                downloadFile(entry.path, file, entry);
+                // Unchanged files are copied from the current snapshot or the APK, so only changed files use data.
+                if (!copyLocal(current, entry, file)) downloadFile(entry.path, file, entry);
             }
             if (!new File(stage, ".complete").createNewFile()) throw new IOException("Cannot finish update");
             if (finalDir.exists()) deleteTree(finalDir);
             if (!stage.renameTo(finalDir)) throw new IOException("Cannot stage update");
             done = true;
+            remember(finalDir);
             return finalDir;
         } finally { if (!done) deleteTree(stage); }
     }
@@ -110,6 +137,28 @@ final class LocalSiteStore {
             pointer.finishWrite(output);
             active = snapshot;
         } catch (IOException e) { pointer.failWrite(output); throw e; }
+        pending.delete();
+        removeUnusedSnapshots();
+    }
+
+    private void remember(File snapshot) {
+        FileOutputStream output = null;
+        try {
+            output = pending.startWrite();
+            output.write(snapshot.getName().getBytes(StandardCharsets.UTF_8));
+            pending.finishWrite(output);
+        } catch (IOException e) { if (output != null) pending.failWrite(output); }
+    }
+
+    private boolean copyLocal(File snapshot, OfflineManifest.Entry entry, File destination) {
+        for (int i = 0; i < 2; i++) {
+            if (i == 0 && snapshot == null) continue;
+            try (InputStream in = i == 0 ? new FileInputStream(new File(snapshot, entry.path)) : assets.open(entry.path)) {
+                writeVerified(in, destination, entry);
+                return true;
+            } catch (IOException e) { destination.delete(); }
+        }
+        return false;
     }
 
     private boolean matches(File snapshot, OfflineManifest manifest) {
@@ -143,7 +192,15 @@ final class LocalSiteStore {
         return out.toByteArray();
     }
     private void downloadFile(String path, File destination, OfflineManifest.Entry entry) throws IOException {
-        try (InputStream in = source.open(path); FileOutputStream out = new FileOutputStream(destination)) {
+        IOException last = null;
+        for (int attempt = 0; attempt < 3; attempt++) {
+            try (InputStream in = source.open(path)) { writeVerified(in, destination, entry); return; }
+            catch (IOException e) { last = e; destination.delete(); }
+        }
+        throw last;
+    }
+    private static void writeVerified(InputStream in, File destination, OfflineManifest.Entry entry) throws IOException {
+        try (FileOutputStream out = new FileOutputStream(destination)) {
             MessageDigest hash = OfflineManifest.sha256(); byte[] buf = new byte[8192]; long length = 0; int n;
             while ((n = in.read(buf)) != -1) {
                 length += n; if (length > entry.size) throw new IOException("File exceeds expected size");
