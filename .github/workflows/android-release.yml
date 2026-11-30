@@ -1,0 +1,138 @@
+name: Release signed Android app
+
+# Manual only: one build, then signing with the maintainer's persistent key.
+# A persistent key lets every later version install over the previous one without uninstalling.
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the signed APK as a GitHub prerelease
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+env:
+  VERSION_NAME: '1.4'
+  VERSION_CODE: '5'
+  RELEASE_TAG: android-v1.4-beta
+  APK_FILE: HSC-2027-v1.4-beta.apk
+  KEY_ALIAS: chugc-study-portal
+  # Public certificate fingerprint of the persistent key shared with Web-Linked-Structure. Not a secret.
+  SIGNING_CERT_SHA256: b272f92a219ddaa5e9e3b9fc25a5a3d8544080e4bb381e0c7bbe858d301a8fc8
+
+jobs:
+  build:
+    # No signing secrets in this job.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android SDK components
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
+      - name: Build unsigned release APK
+        working-directory: android
+        run: ./gradlew --no-daemon testReleaseUnitTest assembleRelease
+      - name: Check package, version and release flags
+        run: |
+          set -euo pipefail
+          apk=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          badging=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")
+          grep -F "package: name='bd.edu.hsc2027' versionCode='$VERSION_CODE' versionName='$VERSION_NAME'" <<<"$badging"
+          if grep -q "application-debuggable" <<<"$badging"; then echo '::error::Release APK is debuggable'; exit 1; fi
+          if unzip -l "$apk" | grep -q '\.mp4$'; then echo '::error::Video must not be bundled'; exit 1; fi
+          unzip -l "$apk" | grep -q 'assets/offline-manifest.json'
+          ls -l "$apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-unsigned
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 3
+
+  sign:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    environment: android-signing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Install signing tools before secrets are used
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"'
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-unsigned
+          path: unsigned
+      - name: Sign with the persistent key and erase it
+        env:
+          ANDROID_SIGNING_KEYSTORE_BASE64: ${{ secrets.ANDROID_SIGNING_KEYSTORE_BASE64 }}
+          ANDROID_SIGNING_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ANDROID_SIGNING_KEYSTORE_BASE64:-}" ] || [ -z "${ANDROID_SIGNING_PASSWORD:-}" ]; then
+            echo '::error::Signing key missing. Add ANDROID_SIGNING_KEYSTORE_BASE64 and ANDROID_SIGNING_PASSWORD to the android-signing environment (see docs/android-signing.md). No debug fallback.'
+            exit 1
+          fi
+          ks="$RUNNER_TEMP/release.p12"
+          trap 'rm -f "$ks"' EXIT
+          printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 -d > "$ks"
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/zipalign" -f 4 unsigned/app-release-unsigned.apk aligned.apk
+          "$bt/apksigner" sign --ks "$ks" --ks-type PKCS12 --ks-pass env:ANDROID_SIGNING_PASSWORD \
+            --ks-key-alias "$KEY_ALIAS" --out "$APK_FILE" aligned.apk
+          rm -f "$ks" aligned.apk
+      - name: Verify signature matches the pinned persistent certificate
+        run: |
+          set -euo pipefail
+          bt="$ANDROID_HOME/build-tools/35.0.0"
+          "$bt/zipalign" -c 4 "$APK_FILE"
+          "$bt/apksigner" verify --verbose --print-certs "$APK_FILE" | tee signature.txt
+          grep -F "Signer #1 certificate SHA-256 digest: $SIGNING_CERT_SHA256" signature.txt
+          if grep -q 'CN=Android Debug' signature.txt; then echo '::error::Debug-signed'; exit 1; fi
+          "$bt/aapt" dump badging "$APK_FILE" | grep -F "versionCode='$VERSION_CODE' versionName='$VERSION_NAME'"
+          sha256sum "$APK_FILE" > SHA256SUMS.txt
+          cat SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
+          echo "::notice title=Signed APK::$(cat SHA256SUMS.txt) signer $SIGNING_CERT_SHA256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-signed
+          path: |
+            ${{ env.APK_FILE }}
+            SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish prerelease
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then echo "::error::$RELEASE_TAG already exists"; exit 1; fi
+          cat > notes.md <<NOTES
+          # HSC 2027 Android $VERSION_NAME beta
+
+          স্থায়ী key দিয়ে sign করা release APK (debug নয়)। এখন থেকে পরের সব সংস্করণ এর ওপরেই আপডেট হবে, আনইনস্টল লাগবে না।
+
+          **1.3 বা আগের সংস্করণ থেকে আসলে একবার আনইনস্টল করতে হবে।** পুরোনো APK-গুলো প্রতিবার আলাদা অস্থায়ী debug key দিয়ে sign করা ছিল, তাই Android সেগুলোর ওপর নতুন অ্যাপ বসাতে দেয় না। আনইনস্টলের আগে পুরোনো অ্যাপে ট্র্যাকার পেজের **অগ্রগতির ব্যাকআপ** থেকে কোড কপি করে রাখো, নতুন অ্যাপে সেই কোড দিয়ে ফিরিয়ে আনো।
+
+          নতুন: শুধু বদলানো ফাইল নামায়, ব্যর্থ হলে আবার চেষ্টা করে, আর নামানো আপডেট পরের বার খুললে নিজে থেকেই চালু হয়।
+
+          Signing certificate SHA-256: \`$SIGNING_CERT_SHA256\`
+          NOTES
+          gh release create "$RELEASE_TAG" "$APK_FILE" SHA256SUMS.txt --target "$GITHUB_SHA" --prerelease \
+            --title "HSC 2027 Android $VERSION_NAME beta" --notes-file notes.md

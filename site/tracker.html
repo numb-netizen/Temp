@@ -64,6 +64,14 @@
     </div>
     <button class="reset" id="resetBtn">↺ রিসেট করো</button>
   </div>
+  <details class="tip" id="progress-backup">
+    <summary><strong>অগ্রগতির ব্যাকআপ</strong>: অ্যাপ নতুন করে ইনস্টল বা ফোন বদলানোর আগে</summary>
+    <p>“কোড তৈরি ও কপি করো” চাপো, তারপর কোডটি নিজের WhatsApp বা নোটে রেখে দাও। নতুন অ্যাপ বা ব্রাউজারে এখানে কোডটি বসিয়ে “কোড থেকে ফিরিয়ে আনো” চাপলে টিকগুলো ফিরে আসবে। কোডে শুধু কোন অধ্যায়ে টিক দেওয়া আছে সেটুকু থাকে; নাম বা অন্য তথ্য নয়।</p>
+    <label for="backupCode" class="sr-only">ব্যাকআপ কোড</label>
+    <textarea id="backupCode" rows="3" dir="ltr" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box;font:13px/1.4 monospace;padding:8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit"></textarea>
+    <p style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0"><button class="reset" type="button" id="backupMake">⧉ কোড তৈরি ও কপি করো</button><button class="reset" type="button" id="backupRestore">⤓ কোড থেকে ফিরিয়ে আনো</button></p>
+    <p id="backupStatus" role="status" aria-live="polite" style="margin:8px 0 0"></p>
+  </details>
   <h2 class="sr-only">বিষয়ভিত্তিক অধ্যায় তালিকা</h2>
   <div class="track-grid"><div class="tcard" data-subject="physics">
   <header><h3>পদার্থবিজ্ঞান ১ম ও ২য় পত্র</h3><span class="cnt">০/২১</span></header>
@@ -315,5 +323,6 @@
   </div>
 </footer>
 <script src="assets/app.js?v=20261126-clean-url"></script>
+<script src="assets/progress-backup.js?v=1"></script>
 </body>
 </html>
