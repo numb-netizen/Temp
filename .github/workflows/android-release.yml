@@ -92,7 +92,26 @@ jobs:
           # Report the failing step without printing secret values (hosted log downloads can be unavailable).
           fail() { echo "::error title=Signing: $1::$(tail -c 1500 "$err" 2>/dev/null | tr '\r\n' '  ')"; exit 1; }
           # Secrets pasted from Windows can carry CR/LF or spaces; strip them before decoding.
-          printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | tr -d ' \r\n\t' | base64 -d > "$ks" 2>"$err" || fail 'keystore base64 decode'
+          # Tolerate BOM, quotes, a data: prefix, URL-safe alphabet and missing padding; never print the value.
+          python3 - "$ks" 2>"$err" <<'PY' || fail 'keystore base64 decode'
+          import base64, binascii, os, re, sys
+          raw = os.environ["ANDROID_SIGNING_KEYSTORE_BASE64"]
+          v = raw.replace("\ufeff", "").strip().strip('"').strip("'")
+          v = re.sub(r"^data:[^,]*,", "", v)
+          v = re.sub(r"-----(BEGIN|END)[^-]*-----", "", v)
+          v = re.sub(r"\s+", "", v).replace("-", "+").replace("_", "/")
+          bad = sorted({hex(ord(c)) for c in v if not re.match(r"[A-Za-z0-9+/=]", c)})
+          v = v.rstrip("=")
+          v += "=" * (-len(v) % 4)
+          try:
+              data = base64.b64decode(v, validate=True)
+          except (binascii.Error, ValueError) as e:
+              looks_path = bool(re.search(r"[A-Za-z]:\\|\.p12|\.jks", raw, re.I))
+              sys.exit(f"not base64: length {len(raw)}, {len(bad)} kinds of invalid characters, looks like a file path: {looks_path}, starts like a keystore (MII): {v.startswith('MII')}")
+          if not data.startswith(b"\x30"):
+              sys.exit(f"decoded {len(data)} bytes but not a PKCS12/DER keystore (first byte {data[:1].hex()}); was the password or a path pasted instead of the file?")
+          open(sys.argv[1], "wb").write(data)
+          PY
           echo "::notice title=Keystore::$(wc -c < "$ks") bytes, type $(head -c 4 "$ks" | od -An -tx1 | tr -d ' ')"
           pass="$(printf '%s' "$ANDROID_SIGNING_PASSWORD" | tr -d '\r\n')"
           export KS_PASS="$pass"
