@@ -2,20 +2,29 @@ plugins { id 'com.android.application' }
 
 android {
     namespace 'bd.edu.hsc2027'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'bd.edu.hsc2027'
         minSdk 23
-        targetSdk 35
-        versionCode 5
-        versionName '1.4'
+        targetSdk 36
+        versionCode 6
+        versionName '1.5'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
     }
     // Keep the original HTTPS origin for localStorage while bundling the site.
     sourceSets { main { assets.srcDir '../../site' } }
-    // The 9 MB speech video streams from the website; keep it (and other non-offline files) out of the APK.
+    // The 9 MB speech video streams from the website, and study-logo.png is only the web share image
+    // (see webOnly in scripts/offline-manifest.cjs); keep them out of the APK.
     androidResources {
-        ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.mp4:!*.mp3:!*.webm'
+        ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.mp4:!*.mp3:!*.webm:!study-logo.png'
+    }
+    // R8 removes unused code and resources from the release build (no reflection or JS bridges in this app).
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+        }
     }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17

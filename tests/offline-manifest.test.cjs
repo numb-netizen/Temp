@@ -10,12 +10,14 @@ test('offline manifest covers actual site resources and is deterministic', () =>
   const root = path.join(__dirname, '..', 'site');
   const a = makeManifest(root), b = makeManifest(root);
   assert.deepEqual(a, b); assert.equal(a.version, 1);
-  for (const p of ['index.html', 'dabi.html', 'routine.html', 'tracker.html', 'assets/style.css', 'assets/app.js', 'assets/study-logo.png']) {
+  for (const p of ['index.html', 'dabi.html', 'routine.html', 'tracker.html', 'assets/style.css', 'assets/app.js', 'assets/study-logo-192.webp']) {
     const item = a.files.find(f => f.path === p); assert.ok(item, p);
     const content = fs.readFileSync(path.join(root, p));
     assert.equal(item.size, content.length); assert.equal(item.sha256, crypto.createHash('sha256').update(content).digest('hex'));
   }
   assert.ok(!a.files.some(f => f.path === 'CNAME' || f.path === 'offline-manifest.json'));
+  assert.ok(!a.files.some(f => f.path === 'assets/study-logo.png'), 'web-only share image stays out of the app');
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'android/app/build.gradle'), 'utf8'), /!study-logo\.png/);
 });
 
 test('unsafe paths and symlinks are rejected', () => {
