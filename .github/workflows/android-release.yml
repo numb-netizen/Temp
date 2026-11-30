@@ -87,13 +87,27 @@ jobs:
             echo '::error::Signing key missing. Add ANDROID_SIGNING_KEYSTORE_BASE64 and ANDROID_SIGNING_PASSWORD to the android-signing environment (see docs/android-signing.md). No debug fallback.'
             exit 1
           fi
-          ks="$RUNNER_TEMP/release.p12"
-          trap 'rm -f "$ks"' EXIT
-          printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | base64 -d > "$ks"
+          ks="$RUNNER_TEMP/release.p12"; err="$RUNNER_TEMP/err.txt"
+          trap 'rm -f "$ks" "$err"' EXIT
+          # Report the failing step without printing secret values (hosted log downloads can be unavailable).
+          fail() { echo "::error title=Signing: $1::$(tail -c 1500 "$err" 2>/dev/null | tr '\r\n' '  ')"; exit 1; }
+          # Secrets pasted from Windows can carry CR/LF or spaces; strip them before decoding.
+          printf '%s' "$ANDROID_SIGNING_KEYSTORE_BASE64" | tr -d ' \r\n\t' | base64 -d > "$ks" 2>"$err" || fail 'keystore base64 decode'
+          echo "::notice title=Keystore::$(wc -c < "$ks") bytes, type $(head -c 4 "$ks" | od -An -tx1 | tr -d ' ')"
+          pass="$(printf '%s' "$ANDROID_SIGNING_PASSWORD" | tr -d '\r\n')"
+          export KS_PASS="$pass"
+          keytool -list -keystore "$ks" -storetype PKCS12 -storepass:env KS_PASS > "$RUNNER_TEMP/list.txt" 2>"$err" || { cp "$RUNNER_TEMP/list.txt" "$err" 2>/dev/null; fail 'open keystore (password or file)'; }
+          aliases=$(grep -iE 'PrivateKeyEntry' "$RUNNER_TEMP/list.txt" | cut -d, -f1)
+          echo "::notice title=Keystore aliases::$(echo $aliases)"
+          alias="$KEY_ALIAS"
+          if ! grep -qx "$KEY_ALIAS" <<<"$aliases"; then
+            [ "$(wc -l <<<"$aliases")" = 1 ] && [ -n "$aliases" ] || { echo "$aliases" > "$err"; fail 'key alias not found'; }
+            alias="$aliases"
+          fi
           bt="$ANDROID_HOME/build-tools/35.0.0"
-          "$bt/zipalign" -f 4 unsigned/app-release-unsigned.apk aligned.apk
-          "$bt/apksigner" sign --ks "$ks" --ks-type PKCS12 --ks-pass env:ANDROID_SIGNING_PASSWORD \
-            --ks-key-alias "$KEY_ALIAS" --out "$APK_FILE" aligned.apk
+          "$bt/zipalign" -f 4 unsigned/app-release-unsigned.apk aligned.apk 2>"$err" || fail zipalign
+          "$bt/apksigner" sign --ks "$ks" --ks-type PKCS12 --ks-pass env:KS_PASS \
+            --ks-key-alias "$alias" --out "$APK_FILE" aligned.apk 2>"$err" || fail apksigner
           rm -f "$ks" aligned.apk
       - name: Verify signature matches the pinned persistent certificate
         run: |
