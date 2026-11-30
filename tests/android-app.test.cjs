@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const site = path.join(__dirname, '..', 'site');
-const apk = 'https://github.com/numb-netizen/Temp/releases/download/android-v1.4-beta/HSC-2027-v1.4-beta.apk';
+const apk = 'https://github.com/numb-netizen/Temp/releases/download/android-v1.5-beta/HSC-2027-v1.5-beta.apk';
 
 test('every page has a working app link inside its navigation and footer', () => {
   const pages = fs.readdirSync(site).filter(name => name.endsWith('.html') && name !== 'googleb7da7b15e33059e0.html');
