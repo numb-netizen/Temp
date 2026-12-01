@@ -7,3 +7,11 @@ dhorrmo.	ধর্ম।
 ca^d	চাঁদ
 |ami|	ami
 kemon acho?	কেমন আছ?
+bangla<<	বাং
+ami <	আমি
+ami <<	আম
+kk<<k`k	কক
+ngo<	ং
+A^ka.	আঁকা।
+3.5 du:kho	৩.৫ দুঃখ
+|Hello| ami	Hello আমি
