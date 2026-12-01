@@ -1,0 +1,9 @@
+# Typed one key at a time into a real Windows text box while the app runs.
+# keys<TAB>expected text.  < = Backspace, | = F12 (switch Bangla/English)
+ami bangla	আমি বাংলা
+amr<ar	আমার
+Taka 500$	টাকা ৫০০৳
+dhorrmo.	ধর্ম।
+ca^d	চাঁদ
+|ami|	ami
+kemon acho?	কেমন আছ?
