@@ -202,29 +202,23 @@ function hideExpired(){
 hideExpired();
 setInterval(hideExpired, 60000);
 
-/* ---------- PARENTS' MEETING (Bangladesh time; each day marked done after it ends) ---------- */
-const meeting = document.querySelector("#parents-meeting");
-if(meeting){
-  const rows = [...meeting.querySelectorAll(".meet-row")];
+/* ---------- COLLEGE NOTICE: class closure (Bangladesh time; the section itself hides via data-expires) ---------- */
+const collegeNotice = document.querySelector("#college-notice");
+if(collegeNotice){
+  const row = collegeNotice.querySelector(".notice-row");
+  const status = row.querySelector(".meet-status");
   const bdDay = t => Math.floor((t + 6 * 36e5) / 864e5);   // calendar day in UTC+6
-  function updateMeeting(){
-    const now = Date.now();
-    let done = 0;
-    rows.forEach(row => {
-      const start = Date.parse(row.dataset.start), end = Date.parse(row.dataset.end);
-      const status = row.querySelector(".meet-status");
-      const days = bdDay(start) - bdDay(now);
-      let state = "soon", text;
-      if(now >= end){ state = "done"; text = "✓ সম্পন্ন হয়েছে"; done++; }
-      else if(now >= start){ state = "live"; text = "আজ সকাল ১১টায় শুরু হয়েছে"; }
-      else if(days === 0){ state = "today"; text = "আজ সকাল ১১টায়"; }
-      else if(days === 1){ state = "today"; text = "আগামীকাল"; }
-      else text = "আর " + bn(days) + " দিন বাকি";
-      row.dataset.state = state;
-      status.textContent = text;
-    });
-    document.querySelector("#meet-done").hidden = done < rows.length;
+  function updateNotice(){
+    const now = Date.now(), start = Date.parse(row.dataset.start), end = Date.parse(row.dataset.end);
+    const left = bdDay(end) - bdDay(now);                   // closed days left, today included
+    let state = "today", text;
+    if(now >= end){ state = "done"; text = "✓ বন্ধ শেষ, ক্লাস যথারীতি চলবে"; }
+    else if(now < start){ state = "soon"; text = "আর " + bn(bdDay(start) - bdDay(now)) + " দিন পর শুরু"; }
+    else if(left === 1) text = "আজ শেষ দিন · কাল থেকে ক্লাস";
+    else text = "চলছে · আজসহ আর " + bn(left) + " দিন";
+    row.dataset.state = state;
+    status.textContent = text;
   }
-  updateMeeting();
-  setInterval(updateMeeting, 60000);
+  updateNotice();
+  setInterval(updateNotice, 60000);
 }
