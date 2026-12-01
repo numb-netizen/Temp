@@ -1,4 +1,4 @@
-# Typed one key at a time into a real Windows text box while the app runs.
+# Typed one key at a time (SendInput) into a real Windows text box while the app runs.
 # keys<TAB>expected text.  < = Backspace, | = F12 (switch Bangla/English)
 ami bangla	আমি বাংলা
 amr<ar	আমার

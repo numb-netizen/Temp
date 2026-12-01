@@ -34,9 +34,12 @@ jobs:
         shell: pwsh
         run: ./${{ env.KB_DIR }}/build.ps1
       - name: Type into a real window
-        shell: powershell
+        timeout-minutes: 4
+        shell: pwsh
         working-directory: ${{ env.KB_DIR }}
-        run: powershell -STA -NoProfile -ExecutionPolicy Bypass -File tests/e2e.ps1
+        run: |
+          ./build/e2e_driver.exe build/bangla-keyboard.exe tests/e2e-cases.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Package
         shell: pwsh
         working-directory: ${{ env.KB_DIR }}
