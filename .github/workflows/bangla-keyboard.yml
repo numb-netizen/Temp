@@ -1,0 +1,90 @@
+name: Bangla keyboard (Windows)
+
+# Builds the Windows phonetic keyboard, runs the engine tests and a real typing test.
+# Heavy build: only on main when the keyboard itself changes, or by hand. Publishing is a manual choice.
+on:
+  push:
+    branches: [main]
+    paths: ['bangla-keyboard/**', '.github/workflows/bangla-keyboard.yml']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the built keyboard as a GitHub release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Folder of the keyboard project; set to "." if it moves to a repository of its own.
+  KB_DIR: bangla-keyboard
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run engine tests
+        shell: pwsh
+        run: ./${{ env.KB_DIR }}/build.ps1
+      - name: Type into a real window
+        shell: powershell
+        working-directory: ${{ env.KB_DIR }}
+        run: powershell -STA -NoProfile -ExecutionPolicy Bypass -File tests/e2e.ps1
+      - name: Package
+        shell: pwsh
+        working-directory: ${{ env.KB_DIR }}
+        run: |
+          $v = (Select-String -Path src/version.h -Pattern '#define BK_VERSION "([^"]+)"').Matches[0].Groups[1].Value
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $zip = "dist/Bangla-Keyboard-$v-windows-x64.zip"
+          Compress-Archive -Path build/bangla-keyboard.exe, LICENSE, README.md -DestinationPath $zip -Force
+          (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() + "  " + (Split-Path $zip -Leaf) | Set-Content dist/SHA256SUMS.txt
+          Get-Content dist/SHA256SUMS.txt
+          Write-Host "::notice title=Bangla keyboard::exe $((Get-Item build/bangla-keyboard.exe).Length) bytes, zip $((Get-Item $zip).Length) bytes"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bangla-keyboard
+          path: ${{ env.KB_DIR }}/dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    needs: build
+    if: inputs.publish && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: bangla-keyboard
+          path: dist
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v=$(sed -n 's/^#define BK_VERSION "\(.*\)"/\1/p' "$KB_DIR/src/version.h")
+          tag="bangla-keyboard-v$v"
+          if gh release view "$tag" >/dev/null 2>&1; then echo "::error::$tag already exists; bump src/version.h"; exit 1; fi
+          cat > notes.md <<NOTES
+          # বাংলা কিবোর্ড $v (Windows)
+
+          কম্পিউটারের সব অ্যাপে ফোনেটিক বাংলা টাইপিং: ইংরেজি অক্ষরে লেখো, বাংলা হবে (ami → আমি)।
+
+          1. **Bangla-Keyboard-$v-windows-x64.zip** নামাও, extract করো, **bangla-keyboard.exe** চালাও।
+          2. Windows "Windows protected your PC" দেখালে **More info → Run anyway**।
+          3. টাস্কবারের কোণে সবুজ **বা** আইকন এলে চালু; **F12** চাপলে বাংলা ↔ ইংরেজি।
+
+          কিছু ইনস্টল করতে হয় না, Windows 10/11 (64-bit)। নিয়ম ও বিস্তারিত: README.md
+          NOTES
+          gh release create "$tag" dist/*.zip dist/SHA256SUMS.txt --target "$GITHUB_SHA" \
+            --title "বাংলা কিবোর্ড $v (Windows)" --notes-file notes.md
