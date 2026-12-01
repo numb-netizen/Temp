@@ -22,6 +22,7 @@
 #include <string.h>
 
 #include "engine.h"
+#include "typing.h"
 #include "version.h"
 
 #define WM_TRAY (WM_APP + 1)
@@ -46,19 +47,12 @@ static UINT taskbar_created;
 static BOOL enabled;
 
 /* The word in progress. */
-static char latin[BK_MAX_INPUT + 1];
-static size_t latin_len;
-static uint16_t shown[BK_MAX_OUTPUT];
-static size_t shown_len;
+static struct bk_typing word;
 static HWND last_foreground;
 static BOOL foreground_blocked;
 static INPUT inputs[2 * (BK_MAX_OUTPUT * 2)];
 
-static void reset_word(void) {
-    latin_len = 0;
-    latin[0] = 0;
-    shown_len = 0;
-}
+static void reset_word(void) { bk_typing_reset(&word); }
 
 static void add_key(INPUT *in, WORD vk, WORD unit, DWORD flags) {
     ZeroMemory(in, sizeof *in);
@@ -69,22 +63,18 @@ static void add_key(INPUT *in, WORD vk, WORD unit, DWORD flags) {
     in->ki.dwExtraInfo = INJECTED_BY_US;
 }
 
-/* Replace the word on screen: erase the part that changed, then type the new tail. */
-static void show_word(void) {
-    uint16_t out[BK_MAX_OUTPUT];
-    size_t n = bk_transliterate(latin, out, BK_MAX_OUTPUT), same = 0, count = 0;
-    while (same < n && same < shown_len && out[same] == shown[same]) same++;
-    for (size_t i = same; i < shown_len; i++) {
+/* Apply a screen edit: erase the part that changed, then type the new tail. */
+static void apply(struct bk_edit e) {
+    size_t count = 0;
+    for (size_t i = 0; i < e.erase; i++) {
         add_key(&inputs[count++], VK_BACK, 0, 0);
         add_key(&inputs[count++], VK_BACK, 0, KEYEVENTF_KEYUP);
     }
-    for (size_t i = same; i < n; i++) {
-        add_key(&inputs[count++], 0, out[i], KEYEVENTF_UNICODE);
-        add_key(&inputs[count++], 0, out[i], KEYEVENTF_UNICODE | KEYEVENTF_KEYUP);
+    for (size_t i = 0; i < e.count; i++) {
+        add_key(&inputs[count++], 0, e.units[i], KEYEVENTF_UNICODE);
+        add_key(&inputs[count++], 0, e.units[i], KEYEVENTF_UNICODE | KEYEVENTF_KEYUP);
     }
     if (count) SendInput((UINT)count, inputs, sizeof(INPUT));
-    memcpy(shown, out, n * sizeof out[0]);
-    shown_len = n;
 }
 
 /* Windows blocks input into apps running as administrator unless we are elevated too.
@@ -131,21 +121,6 @@ static BOOL is_modifier(DWORD vk) {
     }
 }
 
-/* Keys by position on the standard US layout; Caps Lock is ignored on purpose (only Shift counts). */
-static char key_char(DWORD vk, BOOL shift) {
-    if (vk >= 'A' && vk <= 'Z') return (char)(shift ? vk : vk - 'A' + 'a');
-    if (vk >= '0' && vk <= '9') {
-        if (!shift) return (char)vk;
-        if (vk == '4') return '$';
-        if (vk == '6') return '^';
-        return 0;
-    }
-    if (vk == VK_OEM_1 && shift) return ':';
-    if (vk == VK_OEM_PERIOD && !shift) return '.';
-    if (vk == VK_OEM_3 && !shift) return '`';
-    return 0;
-}
-
 static void update_tray(void);
 static void save_enabled(void);
 
@@ -177,21 +152,14 @@ static LRESULT CALLBACK keyboard_proc(int code, WPARAM wparam, LPARAM lparam) {
     }
     if (foreground_blocked) return CallNextHookEx(keyboard_hook, code, wparam, lparam);
 
-    char c = (ctrl || alt || win) ? 0 : key_char(k->vkCode, shift);
+    char c = (ctrl || alt || win) ? 0 : bk_key_char(k->vkCode, shift);
     if (c && bk_is_input_char(c)) {
-        if (pressed) {
-            if (latin_len >= BK_MAX_INPUT) reset_word(); /* very long word: keep it, start a new one */
-            latin[latin_len++] = c;
-            latin[latin_len] = 0;
-            show_word();
-        }
+        if (pressed) apply(bk_typing_char(&word, c));
         return 1;
     }
-    if (k->vkCode == VK_BACK && !ctrl && !alt && !win && latin_len > 0) {
-        if (pressed) {
-            latin[--latin_len] = 0;
-            show_word();
-        }
+    if (k->vkCode == VK_BACK && !ctrl && !alt && !win && word.latin_len > 0) {
+        struct bk_edit e;
+        if (pressed && bk_typing_backspace(&word, &e)) apply(e);
         return 1;
     }
     if (pressed && !is_modifier(k->vkCode)) reset_word(); /* space, Enter, arrows, punctuation... */
