@@ -17,6 +17,8 @@ gcc @flags -municode -mwindows -static -s -o build/bangla-keyboard.exe src/main.
 if ($LASTEXITCODE) { throw 'gcc failed' }
 gcc @flags -o build/engine_test.exe tests/engine_test.c src/engine.c
 if ($LASTEXITCODE) { throw 'gcc (tests) failed' }
+gcc @flags -municode -o build/e2e_driver.exe tests/e2e_driver.c -luser32 -ladvapi32
+if ($LASTEXITCODE) { throw 'gcc (typing test) failed' }
 & ./build/engine_test.exe tests/vectors.txt
 if ($LASTEXITCODE) { throw 'engine tests failed' }
 Write-Host "Built build/bangla-keyboard.exe ($((Get-Item build/bangla-keyboard.exe).Length) bytes)"

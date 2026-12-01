@@ -25,7 +25,7 @@ test('heavy app builds run only on main when their own files change, and superse
 test('the Bangla keyboard engine tests and the real typing test both run before anything is published', () => {
   const yml = read('bangla-keyboard.yml');
   assert.match(yml, /build\.ps1/);
-  assert.match(yml, /powershell -STA -NoProfile -ExecutionPolicy Bypass -File tests\/e2e\.ps1/);
+  assert.match(yml, /e2e_driver\.exe build\/bangla-keyboard\.exe tests\/e2e-cases\.txt/);
   assert.match(yml, /needs: build\n\s+if: inputs\.publish && github\.ref == 'refs\/heads\/main'/);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'bangla-keyboard/build.ps1'), 'utf8'), /engine_test\.exe tests\/vectors\.txt/);
 });

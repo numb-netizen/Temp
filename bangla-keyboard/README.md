@@ -47,7 +47,7 @@
 
 - ইঞ্জিনের টেস্ট (যেকোনো কম্পিউটারে C কম্পাইলার দিয়ে): `make test`
 - Windows অ্যাপ (MinGW-w64 gcc লাগবে): `powershell -File build.ps1` → `build/bangla-keyboard.exe`
-- আসল উইন্ডোতে টাইপিং টেস্ট: `powershell -STA -File tests/e2e.ps1`
+- আসল উইন্ডোতে টাইপিং টেস্ট: `build\e2e_driver.exe build\bangla-keyboard.exe tests\e2e-cases.txt`
 
 ফাইল: `src/engine.c` (ফোনেটিক নিয়ম, প্ল্যাটফর্ম-নিরপেক্ষ), `src/main.c` (Windows ট্রে অ্যাপ ও কিবোর্ড হুক), `tests/vectors.txt` (ইঞ্জিনের প্রত্যাশিত ফল)।
 
