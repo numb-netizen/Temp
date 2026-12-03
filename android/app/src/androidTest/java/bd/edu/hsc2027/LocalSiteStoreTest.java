@@ -83,8 +83,46 @@ public class LocalSiteStoreTest {
             int snapshots = 0;
             for (File f : new File(root, "site-snapshots").listFiles()) if (f.isDirectory()) snapshots++;
             assertEquals("Old snapshots are removed", 1, snapshots);
+
+            // A CDN that changes HTML (Cloudflare's analytics script) must not block updates:
+            // the exact GitHub copy is used instead, still checked against the manifest.
+            remote.put("index.html", bytes("fourth home"));
+            remote.put("offline-manifest.json", createManifest(remote));
+            java.util.List<String> fromMain = new java.util.ArrayList<>(), fromMirror = new java.util.ArrayList<>();
+            LocalSiteStore.Source injecting = path -> {
+                fromMain.add(path);
+                byte[] value = remote.get(path);
+                if (value == null) throw new IOException("offline");
+                if (path.endsWith(".html")) value = bytes(new String(value, StandardCharsets.UTF_8) + "<script src=beacon.js></script>");
+                return new ByteArrayInputStream(value);
+            };
+            LocalSiteStore.Source exact = path -> { fromMirror.add(path); return source.open(path); };
+            LocalSiteStore cdn = new LocalSiteStore(isolated, injecting, exact);
+            File viaMirror = cdn.checkForUpdate();
+            assertNotNull("Update must arrive through the exact copy", viaMirror);
+            assertEquals(java.util.Arrays.asList("index.html"), fromMirror);
+            cdn.activate(viaMirror);
+            assertEquals("fourth home", read(cdn.response("/", "GET").getData()));
+            remote.put("index.html", bytes("fifth home"));
+            remote.put("offline-manifest.json", createManifest(remote));
+            remote.put("index.html", bytes("tampered everywhere"));
+            try { cdn.checkForUpdate(); fail("Tampered mirror accepted"); }
+            catch (IOException expected) { }
+            assertEquals("fourth home", read(cdn.response("/", "GET").getData()));
         } finally { delete(root); }
     }
+    @Test public void cleanUrlsAndStreamedMedia() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        LocalSiteStore store = new LocalSiteStore(context, path -> { throw new IOException("offline"); });
+        String page = read(store.response("/study-timer.html", "GET").getData());
+        assertEquals("Clean URL serves the same bundled page", page, read(store.response("/study-timer", "GET").getData()));
+        assertNull("Video streams from the website", store.response("/assets/hadis-special-speech.mp4", "GET"));
+        assertEquals(404, store.response("/../assets/x.mp4", "GET").getStatusCode());
+        assertEquals(404, store.response("/data.json", "GET").getStatusCode());
+        assertEquals(404, store.response("/missing-page", "GET").getStatusCode());
+        assertEquals(404, store.response("/index.html", "POST").getStatusCode());
+    }
+
     private static byte[] createManifest(Map<String, byte[]> files) throws Exception {
         JSONArray entries = new JSONArray();
         for (String path : new String[]{"index.html", "assets/style.css", "assets/app.js"}) {

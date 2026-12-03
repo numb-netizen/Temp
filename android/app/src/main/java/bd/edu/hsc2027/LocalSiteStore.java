@@ -25,19 +25,29 @@ import java.util.UUID;
 final class LocalSiteStore {
     private static final String HOME = NavigationPolicy.HOME;
     private static final int MAX_MANIFEST = 512 * 1024;
+    // Exact copy of the same files. Used only when the main site's CDN changes a file's bytes
+    // (e.g. Cloudflare injecting an analytics script into HTML); every file is still checked against
+    // the SHA-256 in the manifest from the main HTTPS site.
+    static final String MIRROR = "https://raw.githubusercontent.com/numb-netizen/Temp/main/site/";
+    // Large media is not stored in the app; it streams from the website when online.
+    private static final java.util.regex.Pattern STREAMED = java.util.regex.Pattern.compile("[A-Za-z0-9_./-]+\\.(?:mp4|mp3|webm|pdf)");
     interface Source { InputStream open(String path) throws IOException; }
     private final AssetManager assets;
     private final Source source;
+    private final Source mirror;
     private final File root;
     private final AtomicFile pointer;
     private final AtomicFile pending;
     private volatile File active;
 
-    LocalSiteStore(Context context) { this(context, LocalSiteStore::openRemote); }
+    LocalSiteStore(Context context) { this(context, LocalSiteStore::openRemote, LocalSiteStore::openMirror); }
 
-    LocalSiteStore(Context context, Source source) {
+    LocalSiteStore(Context context, Source source) { this(context, source, null); }
+
+    LocalSiteStore(Context context, Source source, Source mirror) {
         assets = context.getAssets();
         this.source = source;
+        this.mirror = mirror;
         root = new File(context.getFilesDir(), "site-snapshots");
         root.mkdirs();
         pointer = new AtomicFile(new File(root, "active"));
@@ -85,7 +95,14 @@ final class LocalSiteStore {
 
     WebResourceResponse response(String rawPath, String method) {
         String path = rawPath == null || rawPath.equals("/") ? "index.html" : rawPath.startsWith("/") ? rawPath.substring(1) : rawPath;
-        if (!"GET".equals(method) || !OfflineManifest.safePath(path)) return notFound();
+        if (!"GET".equals(method)) return notFound();
+        if (!OfflineManifest.safePath(path)) {
+            if (streamed(path)) return null; // Let the WebView fetch the video from the website.
+            // Clean URLs (/study-timer or /folder/) use the matching .html page.
+            String page = path.endsWith("/") ? path + "index.html" : path + ".html";
+            if (path.substring(path.lastIndexOf('/') + 1).indexOf('.') >= 0 || !OfflineManifest.safePath(page)) return notFound();
+            path = page;
+        }
         try {
             File snapshot = active;
             InputStream stream;
@@ -103,6 +120,7 @@ final class LocalSiteStore {
         byte[] manifestBytes;
         try (InputStream in = source.open("offline-manifest.json")) { manifestBytes = readBounded(in, MAX_MANIFEST); }
         OfflineManifest manifest = OfflineManifest.parse(manifestBytes);
+        useMirror = false;
         File current = active;
         if (current != null && current.getName().equals(manifest.revision)) return null;
         if (matches(current, manifest)) return null;
@@ -173,11 +191,24 @@ final class LocalSiteStore {
         return true;
     }
 
-    private static InputStream openRemote(String path) throws IOException {
-        HttpURLConnection conn = (HttpURLConnection) new URL(HOME + path).openConnection();
+    static boolean streamed(String path) {
+        if (path == null || path.length() > 200 || !STREAMED.matcher(path).matches()) return false;
+        for (String segment : path.split("/", -1)) if (segment.isEmpty() || segment.startsWith(".")) return false;
+        return true;
+    }
+
+    static InputStream openRemote(String path) throws IOException { return open(HOME + path); }
+
+    static InputStream openMirror(String path) throws IOException { return open(MIRROR + path); }
+
+    private static InputStream open(String url) throws IOException {
+        HttpURLConnection conn = (HttpURLConnection) new URL(url).openConnection();
         conn.setInstanceFollowRedirects(false); // Never move update downloads to another origin.
         conn.setConnectTimeout(8000); conn.setReadTimeout(12000);
-        conn.setRequestProperty("Cache-Control", "no-cache");
+        conn.setRequestProperty("Cache-Control", "no-cache, no-transform");
+        // Android's default Accept includes text/html, which makes Cloudflare add its analytics
+        // script to every page; the changed bytes then fail the checksum and the update is dropped.
+        conn.setRequestProperty("Accept", "*/*");
         if (conn.getResponseCode() != 200) { conn.disconnect(); throw new IOException("Update unavailable"); }
         try {
             return new FilterInputStream(conn.getInputStream()) {
@@ -191,22 +222,32 @@ final class LocalSiteStore {
         while ((n = in.read(buf)) != -1) { if (out.size() + n > max) throw new IOException("Too large"); out.write(buf, 0, n); }
         return out.toByteArray();
     }
+    private boolean useMirror; // Only touched on the single update thread.
+
     private void downloadFile(String path, File destination, OfflineManifest.Entry entry) throws IOException {
         IOException last = null;
-        for (int attempt = 0; attempt < 3; attempt++) {
-            try (InputStream in = source.open(path)) { writeVerified(in, destination, entry); return; }
+        for (int attempt = 0; attempt < 4; attempt++) {
+            // After a checksum failure from the main site, the exact GitHub copy is tried.
+            Source from = useMirror && mirror != null ? mirror : source;
+            try (InputStream in = from.open(path)) { writeVerified(in, destination, entry); return; }
+            catch (ChecksumException e) { last = e; destination.delete(); if (mirror != null) useMirror = true; }
             catch (IOException e) { last = e; destination.delete(); }
         }
         throw last;
+    }
+
+    /** The downloaded bytes are not the ones listed in the manifest. */
+    static final class ChecksumException extends IOException {
+        ChecksumException(String message) { super(message); }
     }
     private static void writeVerified(InputStream in, File destination, OfflineManifest.Entry entry) throws IOException {
         try (FileOutputStream out = new FileOutputStream(destination)) {
             MessageDigest hash = OfflineManifest.sha256(); byte[] buf = new byte[8192]; long length = 0; int n;
             while ((n = in.read(buf)) != -1) {
-                length += n; if (length > entry.size) throw new IOException("File exceeds expected size");
+                length += n; if (length > entry.size) throw new ChecksumException("File exceeds expected size: " + entry.path);
                 hash.update(buf, 0, n); out.write(buf, 0, n);
             }
-            if (length != entry.size || !OfflineManifest.hex(hash.digest()).equals(entry.hash)) throw new IOException("Update checksum mismatch");
+            if (length != entry.size || !OfflineManifest.hex(hash.digest()).equals(entry.hash)) throw new ChecksumException("Update checksum mismatch: " + entry.path);
         }
     }
     private static void deleteTree(File file) {

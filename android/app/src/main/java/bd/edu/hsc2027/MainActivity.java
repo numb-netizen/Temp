@@ -42,7 +42,6 @@ public final class MainActivity extends Activity {
     private String retryUrl = NavigationPolicy.HOME;
     private LocalSiteStore siteStore;
     private Button updateButton;
-    private volatile File pendingUpdate;
     private final ExecutorService updates = Executors.newSingleThreadExecutor();
     private final AtomicBoolean checking = new AtomicBoolean(false);
     private ConnectivityManager connectivity;
@@ -163,12 +162,14 @@ public final class MainActivity extends Activity {
             updates.execute(() -> {
                 try {
                     File snapshot = siteStore.checkForUpdate();
-                    if (snapshot != null) runOnUiThread(() -> {
-                        if (!isFinishing() && !isDestroyed()) {
-                            pendingUpdate = snapshot;
-                            updateButton.setVisibility(View.VISIBLE);
-                        }
-                    });
+                    if (snapshot != null) {
+                        // Every page opened from now on uses the new content; the button only
+                        // reloads the page that is already open, so nothing on it is lost unasked.
+                        siteStore.activate(snapshot);
+                        runOnUiThread(() -> {
+                            if (!isFinishing() && !isDestroyed()) updateButton.setVisibility(View.VISIBLE);
+                        });
+                    }
                 } catch (Exception ignored) {
                     // Offline or incomplete update: the last complete snapshot remains usable.
                 } finally { checking.set(false); }
@@ -177,17 +178,9 @@ public final class MainActivity extends Activity {
     }
 
     private void applyUpdate() {
-        File snapshot = pendingUpdate;
-        if (snapshot == null) return;
-        try {
-            siteStore.activate(snapshot);
-            pendingUpdate = null;
-            updateButton.setVisibility(View.GONE);
-            webView.clearCache(true);
-            webView.reload();
-        } catch (java.io.IOException e) {
-            Toast.makeText(this, R.string.site_update_failed, Toast.LENGTH_LONG).show();
-        }
+        updateButton.setVisibility(View.GONE);
+        webView.clearCache(true);
+        webView.reload();
     }
 
     @Override protected void onResume() {

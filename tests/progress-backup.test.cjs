@@ -60,10 +60,10 @@ test('Android releases are signed with the pinned persistent key, never a throwa
   assert.doesNotMatch(wf, /^\s*(push|pull_request|schedule):/m, 'manual only');
   assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', '.github/workflows/android.yml'), 'utf8'), /gh release create/, 'debug builds are never published');
   const gradle = fs.readFileSync(path.join(__dirname, '..', 'android/app/build.gradle'), 'utf8');
-  assert.match(gradle, /versionCode 6\n\s+versionName '1\.5'/);
+  assert.match(gradle, /versionCode 7\n\s+versionName '1\.6'/);
   assert.match(gradle, /targetSdk 36/);
   assert.match(gradle, /ignoreAssetsPattern '[^']*!\*\.mp4/);
-  assert.match(wf, /VERSION_CODE: '6'/);
+  assert.match(wf, /VERSION_CODE: '7'/);
   // Google Play bundle signed with the same key, and the same files mirrored to GitHub Packages.
   assert.match(wf, /bundleRelease/);
   assert.match(wf, /jarsigner -keystore/);
