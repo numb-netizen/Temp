@@ -62,6 +62,35 @@ public class LiveSiteTest {
         } finally { instrumentation.runOnMainSync(activity::finish); }
     }
 
+    /** Update downloads must receive the exact bytes listed in the live manifest (no CDN-injected scripts). */
+    @Test public void liveUpdateDownloadsMatchManifest() throws Exception {
+        String problem = null;
+        for (int attempt = 0; attempt < 3; attempt++) {
+            if (attempt > 0) SystemClock.sleep(20000); // A deployment may be half-way through.
+            problem = null;
+            OfflineManifest manifest = OfflineManifest.parse(readAll(LocalSiteStore.openRemote("offline-manifest.json")));
+            for (OfflineManifest.Entry entry : manifest.entries) {
+                if (!entry.path.equals("index.html") && !entry.path.equals("routine.html") && !entry.path.equals("assets/app.js")) continue;
+                byte[] data = readAll(LocalSiteStore.openRemote(entry.path));
+                String text = new String(data, java.nio.charset.StandardCharsets.UTF_8);
+                if (text.contains("cloudflareinsights")) { problem = entry.path + " has an injected analytics script"; break; }
+                if (data.length != entry.size || !OfflineManifest.hex(OfflineManifest.sha256().digest(data)).equals(entry.hash)) {
+                    problem = entry.path + " differs from the manifest (" + data.length + " vs " + entry.size + " bytes)"; break;
+                }
+            }
+            if (problem == null) return;
+        }
+        fail("Live update download: " + problem);
+    }
+
+    private static byte[] readAll(java.io.InputStream in) throws java.io.IOException {
+        try (java.io.InputStream input = in; java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+            byte[] buf = new byte[8192]; int n;
+            while ((n = input.read(buf)) != -1) out.write(buf, 0, n);
+            return out.toByteArray();
+        }
+    }
+
     private static void assertAppDownloadLinksHidden(Instrumentation instrumentation, WebView web) {
         CountDownLatch completed = new CountDownLatch(1);
         AtomicReference<String> result = new AtomicReference<>("no response");

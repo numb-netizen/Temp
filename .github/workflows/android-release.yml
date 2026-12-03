@@ -19,11 +19,11 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  VERSION_NAME: '1.5'
-  VERSION_CODE: '6'
-  RELEASE_TAG: android-v1.5-beta
-  APK_FILE: HSC-2027-v1.5-beta.apk
-  AAB_FILE: HSC-2027-v1.5-play.aab
+  VERSION_NAME: '1.6'
+  VERSION_CODE: '7'
+  RELEASE_TAG: android-v1.6-beta
+  APK_FILE: HSC-2027-v1.6-beta.apk
+  AAB_FILE: HSC-2027-v1.6-play.aab
   BUILD_TOOLS: '36.0.0'
   KEY_ALIAS: chugc-study-portal
   # Public certificate fingerprint of the persistent key shared with Web-Linked-Structure. Not a secret.
@@ -177,10 +177,10 @@ jobs:
           cat > notes.md <<NOTES
           # HSC 2027 Android $VERSION_NAME beta
 
-          - **\`$APK_FILE\`**: সরাসরি ফোনে ইনস্টলের জন্য। 1.4-এর ওপর আনইনস্টল ছাড়াই আপডেট হয়।
+          - **\`$APK_FILE\`**: সরাসরি ফোনে ইনস্টলের জন্য। 1.4 বা 1.5-এর ওপর আনইনস্টল ছাড়াই আপডেট হয়, ট্র্যাকারের তথ্য থাকে।
           - **\`$AAB_FILE\`**: Google Play Console-এ আপলোডের জন্য (ফোনে সরাসরি ইনস্টল হয় না)।
 
-          নতুন: Android 16 (API 36) target, নতুন back gesture, ছোট আকার (অপ্রয়োজনীয় ছবি বাদ, ছবি অপ্টিমাইজ)।
+          নতুন: সাইটের হালনাগাদ আবার অ্যাপে আসে (Cloudflare পেজে স্ক্রিপ্ট যোগ করায় আগে প্রতিটি হালনাগাদ বাতিল হচ্ছিল), নামানো শেষ হলেই নতুন পেজ চালু হয়, ভিডিও ইন্টারনেট থেকে চলে এবং সাইটের ছোট লিংক (যেমন /study-timer) অ্যাপে খোলে।
 
           1.3 বা আগের সংস্করণ থেকে এলে একবার আনইনস্টল লাগবে; আগে ট্র্যাকারের **অগ্রগতির ব্যাকআপ** কোড রেখে দাও।
 
