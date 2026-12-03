@@ -1,0 +1,172 @@
+name: StudyGrid offline Android app
+
+# Separate app (study-grid/), built only when its own files change on its branch, or by hand.
+# No schedule. The APK is signed with the public TEMPORARY test key in study-grid/android/test-signing
+# (the android-signing environment and its secrets are not used).
+on:
+  push:
+    branches: ['arena/717c19c6-temp']
+    paths: ['study-grid/**', '.github/workflows/studygrid-android.yml']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the APK as a GitHub prerelease
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studygrid-android-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VERSION_NAME: '1.0.0-test'
+  VERSION_CODE: '1'
+  RELEASE_TAG: studygrid-v1.0.0-test
+  APK_FILE: StudyGrid-v1.0.0-test.apk
+  BUILD_TOOLS: '36.0.0'
+  # Public fingerprint of the temporary test certificate (not a secret).
+  TEST_CERT_SHA256: 5fb0a38f665d2f4bb56dcd68134e5103aedf4b5d505dc605576c731444d668fd
+
+jobs:
+  web:
+    name: Offline web app tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: study-grid
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: study-grid/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: Built files match the sources (tracker chapters, fonts, CSS)
+        run: node scripts/build.cjs --check
+      - name: Unit tests
+        run: node --test tests/*.test.cjs
+      - name: Browser test with every network request blocked
+        env:
+          CHROME: /usr/bin/google-chrome
+          PLAYWRIGHT_CORE: ${{ github.workspace }}/study-grid/node_modules/playwright-core
+        run: node tests/browser.cjs
+
+  apk:
+    name: Build and check APK
+    needs: web
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install Android SDK components
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;$BUILD_TOOLS"'
+      - name: Build release APK (signed with the test key)
+        working-directory: study-grid/android
+        run: ./gradlew --no-daemon assembleRelease
+      - name: Check package, permissions, assets and signature
+        run: |
+          set -euo pipefail
+          bt="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
+          apk=study-grid/android/app/build/outputs/apk/release/app-release.apk
+          badging=$("$bt/aapt" dump badging "$apk")
+          grep -F "package: name='bd.edu.hsc2027.studygrid' versionCode='$VERSION_CODE' versionName='$VERSION_NAME'" <<<"$badging"
+          grep -F "targetSdkVersion:'36'" <<<"$badging"
+          grep -F "sdkVersion:'23'" <<<"$badging"
+          if grep -q "application-debuggable" <<<"$badging"; then echo '::error::Release APK is debuggable'; exit 1; fi
+          perms=$("$bt/aapt" dump permissions "$apk")
+          echo "$perms"
+          if grep -q "android.permission.INTERNET" <<<"$perms"; then echo '::error::INTERNET permission found: the app must be fully offline'; exit 1; fi
+          files=$(unzip -l "$apk")
+          for f in index.html app.js store.js i18n.js hsc-data.js app.css tailwind.css fonts.css fonts/hind-siliguri-bengali-400-normal.woff2 fonts/inter-latin-400-normal.woff2; do
+            grep -q " assets/$f\$" <<<"$files" || { echo "::error::Missing asset $f"; exit 1; }
+          done
+          "$bt/zipalign" -c 4 "$apk"
+          "$bt/apksigner" verify --verbose --print-certs "$apk" | tee signature.txt
+          grep -qi "Signer #1 certificate SHA-256 digest: $TEST_CERT_SHA256" signature.txt || { echo '::error::APK is not signed with the StudyGrid test key'; exit 1; }
+          mkdir -p "$RUNNER_TEMP/apk" && cp "$apk" "$RUNNER_TEMP/apk/$APK_FILE"
+          echo "::notice title=APK::$APK_FILE $(stat -c %s "$apk") bytes"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studygrid-apk
+          path: ${{ runner.temp }}/apk/
+          if-no-files-found: error
+          retention-days: 14
+
+  emulator:
+    name: Open the APK on an offline emulator
+    needs: apk
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: studygrid-apk
+          path: apk
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Start StudyGrid with Wi-Fi and mobile data off
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash study-grid/android/ci/emulator-smoke.sh "apk/${{ env.APK_FILE }}" "$PWD/emulator-output"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: studygrid-emulator
+          path: emulator-output/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publish:
+    name: Publish test prerelease
+    needs: [apk, emulator]
+    if: github.event_name == 'push' || inputs.publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: studygrid-apk
+          path: apk
+      - name: Replace the prerelease with this build
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cat > notes.md <<EOF
+          **StudyGrid ${VERSION_NAME}**: fully offline study planner (HSC 2027), based on Study-Grid Pro.
+
+          - বাংলা / English, no internet permission, all data stays on the phone.
+          - Built from branch \`${GITHUB_REF_NAME}\` (commit ${GITHUB_SHA::7}).
+          - Signed with a **temporary public test key** (SHA-256 \`${TEST_CERT_SHA256}\`). A later build with a permanent key will need one uninstall: export a backup from Settings first.
+          EOF
+          gh release delete "$RELEASE_TAG" --cleanup-tag --yes 2>/dev/null || true
+          gh release create "$RELEASE_TAG" "apk/$APK_FILE" --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "StudyGrid ${VERSION_NAME} (offline Android, test build)" --notes-file notes.md
+          echo "::notice title=Download::https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${APK_FILE}"
