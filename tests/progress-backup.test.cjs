@@ -47,7 +47,7 @@ test('tracker progress survives an app reinstall through a backup code', () => {
 test('backup box sits on the tracker page and the app page points to it before uninstalling', () => {
   const tracker = read('tracker.html');
   assert.match(tracker, /id="progress-backup"/);
-  assert.match(tracker, /<script src="assets\/progress-backup\.js\?v=1"><\/script>/);
+  assert.match(tracker, /<script src="assets\/study-store\.js\?v=1"><\/script>\n<script src="assets\/progress-backup\.js\?v=2"><\/script>/);
   assert.match(read('android-app.html'), /href="tracker\.html#progress-backup"/);
 });
 

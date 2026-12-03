@@ -33,7 +33,10 @@
 <link rel="stylesheet" href="assets/theme.css?v=1">
 <link rel="stylesheet" href="assets/light-motion.css?v=1">
 <link rel="stylesheet" href="assets/study-routines.css?v=1">
+<link rel="stylesheet" href="assets/study-tools.css?v=1">
 <script src="assets/study-routines.js?v=1" defer></script>
+<script src="assets/study-store.js?v=1" defer></script>
+<script src="assets/daily-tasks.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">মূল বিষয়বস্তুতে যান</a>
@@ -54,6 +57,28 @@
     <p class="sub">বিজ্ঞান, মানবিক ও ব্যবসায় শিক্ষা—নিজের বিভাগের রুটিন বেছে সময় অনুযায়ী সাজিয়ে নাও। কলেজের সর্বশেষ নোটিশ: <a class="exam-inline-link" href="index.html#college-notice">সাপ্লিমেন্টারি পরীক্ষার জন্য ১–৮ ডিসেম্বর ক্লাস বন্ধ →</a></p>
   </div>
 </header>
+<!-- TODAY'S TASKS (kept on this device; assets/daily-tasks.js) -->
+<section class="st-section" id="today-tasks" aria-labelledby="tasks-title"><div class="wrap">
+  <div class="st-card tasks-card">
+    <div class="tasks-head"><h2 id="tasks-title">🗒️ আজকের কাজ</h2><small id="taskDate"></small></div>
+    <p class="st-intro">আজ কী কী পড়বে ছোট করে লিখে রাখো, শেষ হলে টিক দাও। তালিকা শুধু তোমার ফোনে থাকে। পড়ার সময় মাপতে <a href="study-timer.html" style="color:var(--green2);font-weight:600">⏱️ পড়ার ঘড়ি</a> ব্যবহার করো।</p>
+    <form id="taskForm" class="st-row" autocomplete="off">
+      <label class="sr-only" for="taskInput">নতুন কাজ</label>
+      <input class="st-field" id="taskInput" type="text" maxlength="200" data-clarity-mask="True" placeholder="যেমন: পদার্থবিজ্ঞান ভেক্টর অধ্যায়ের ১০টা অঙ্ক">
+      <button class="st-btn primary" type="submit">＋ যোগ করো</button>
+    </form>
+    <p class="st-status" id="taskStatus" role="status" aria-live="polite"></p>
+    <div class="st-progress" aria-hidden="true" style="margin:12px 0 0"><i id="taskBar"></i></div>
+    <p class="st-status" id="taskSummary"></p>
+    <ul class="task-list" id="taskList" data-clarity-mask="True"></ul>
+    <div class="st-row"><button class="reset" type="button" id="taskClearDone">✓ শেষ হওয়া কাজ সরাও</button></div>
+    <details class="tasks-old" id="taskOld" hidden>
+      <summary>আগের দিনের বাকি কাজ (<span id="taskOldCount">০</span>)</summary>
+      <ul class="task-list" id="taskOldList" data-clarity-mask="True"></ul>
+    </details>
+  </div>
+</div></section>
+
 <!-- STUDY ROUTINES (imported from Web-Linked-Structure data/study-routines.json) -->
 <section class="study-planner" id="study-planner" aria-labelledby="planner-title"><div class="wrap">
   <div class="section-heading"><div><p class="eyebrow">তিন বিভাগ · তিনটি পরিকল্পনা</p><h2 class="title" id="planner-title">নিজের বিভাগের <span class="grad">রুটিন বেছে নাও</span></h2><p class="lead">বিষয় আলাদা, প্রস্তুতির ধরনও আলাদা। নিয়মিত পড়ার একটি সহজ শুরু হোক এখান থেকেই।</p></div><button class="btn btn-g routine-print" type="button" data-routine-print hidden><span class="icon" aria-hidden="true">🖨️</span> সব রুটিন প্রিন্ট করো</button></div>
@@ -160,6 +185,7 @@
         <a href="classes.html">🎥 অনলাইন ক্লাস</a>
         <a href="tracker.html">✅ অধ্যায় ট্র্যাকার</a>
         <a href="routine.html">🕐 স্টাডি রুটিন</a>
+        <a href="study-timer.html">⏱️ পড়ার ঘড়ি ও নোট</a>
         <a href="feedback.html">💬 মতামত ও সমস্যা জানাও</a>
         <a href="privacy.html">🔒 গোপনীয়তা নীতি</a>
         <a href="android-app.html">📱 Android অ্যাপ</a>
