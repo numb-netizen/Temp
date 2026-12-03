@@ -50,7 +50,7 @@
   <div class="wrap">
     <div class="crumbs"><a href="index.html">হোম</a><span class="sep">›</span><span class="cur">অধ্যায় ট্র্যাকার</span></div>
     <h1>✅ অধ্যায় ট্র্যাকার</h1>
-    <p class="sub">বাছাই করা প্রস্তুতির বিষয় এক জায়গায়। কোনটি শেষ করেছো টিক দিয়ে রাখো — অগ্রগতি ব্রাউজারে সেভ থাকবে।</p>
+    <p class="sub">বাছাই করা প্রস্তুতির বিষয় এক জায়গায়। কোনটি শেষ করেছো টিক দিয়ে রাখো — অগ্রগতি ব্রাউজারে সেভ থাকবে। কোন অধ্যায় কতক্ষণ পড়লে আর অধ্যায়ের নোট রাখতে <a class="exam-inline-link" href="study-timer.html">⏱️ পড়ার ঘড়ি ও নোট →</a></p>
   </div>
 </header>
 <section style="padding-top:10px"><div class="wrap">
@@ -66,9 +66,9 @@
   </div>
   <details class="tip" id="progress-backup">
     <summary><strong>অগ্রগতির ব্যাকআপ</strong>: অ্যাপ নতুন করে ইনস্টল বা ফোন বদলানোর আগে</summary>
-    <p>“কোড তৈরি ও কপি করো” চাপো, তারপর কোডটি নিজের WhatsApp বা নোটে রেখে দাও। নতুন অ্যাপ বা ব্রাউজারে এখানে কোডটি বসিয়ে “কোড থেকে ফিরিয়ে আনো” চাপলে টিকগুলো ফিরে আসবে। কোডে শুধু কোন অধ্যায়ে টিক দেওয়া আছে সেটুকু থাকে; নাম বা অন্য তথ্য নয়।</p>
+    <p>“কোড তৈরি ও কপি করো” চাপো, তারপর কোডটি নিজের WhatsApp বা নোটে রেখে দাও। নতুন অ্যাপ বা ব্রাউজারে এখানে কোডটি বসিয়ে “কোড থেকে ফিরিয়ে আনো” চাপলে টিকগুলো ফিরে আসবে। কোডে কোন অধ্যায়ে টিক দেওয়া আছে, আর <a href="study-timer.html">পড়ার ঘড়ির</a> হিসাব, নোট ও আজকের কাজ থাকলে সেগুলো থাকে; নাম বা অন্য তথ্য নয়। নোট থাকলে কোডটি অন্য কাউকে দিয়ো না।</p>
     <label for="backupCode" class="sr-only">ব্যাকআপ কোড</label>
-    <textarea id="backupCode" rows="3" dir="ltr" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box;font:13px/1.4 monospace;padding:8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit"></textarea>
+    <textarea id="backupCode" rows="3" data-clarity-mask="True" dir="ltr" spellcheck="false" autocomplete="off" style="width:100%;box-sizing:border-box;font:13px/1.4 monospace;padding:8px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit"></textarea>
     <p style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0"><button class="reset" type="button" id="backupMake">⧉ কোড তৈরি ও কপি করো</button><button class="reset" type="button" id="backupRestore">⤓ কোড থেকে ফিরিয়ে আনো</button></p>
     <p id="backupStatus" role="status" aria-live="polite" style="margin:8px 0 0"></p>
   </details>
@@ -306,6 +306,7 @@
         <a href="classes.html">🎥 অনলাইন ক্লাস</a>
         <a href="tracker.html">✅ অধ্যায় ট্র্যাকার</a>
         <a href="routine.html">🕐 স্টাডি রুটিন</a>
+        <a href="study-timer.html">⏱️ পড়ার ঘড়ি ও নোট</a>
         <a href="feedback.html">💬 মতামত ও সমস্যা জানাও</a>
         <a href="privacy.html">🔒 গোপনীয়তা নীতি</a>
         <a href="android-app.html">📱 Android অ্যাপ</a>
@@ -324,6 +325,7 @@
   </div>
 </footer>
 <script src="assets/app.js?v=20261201-notice"></script>
-<script src="assets/progress-backup.js?v=1"></script>
+<script src="assets/study-store.js?v=1"></script>
+<script src="assets/progress-backup.js?v=2"></script>
 </body>
 </html>

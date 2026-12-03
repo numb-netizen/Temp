@@ -1,0 +1,82 @@
+/* Study timer, 7-day chart, chapter notes (study-timer.html) and today's tasks (routine.html). Uses the
+   site's palette variables, so the light theme applies automatically. */
+.st-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+.st-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.st-card h2{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:24px;line-height:1.25;margin:0 0 6px}
+.st-card>p.st-intro{color:var(--muted);margin:0 0 16px;font-size:14.5px}
+.st-section{padding:24px 0}
+.st-modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.st-modes button,.st-btn{font-family:inherit;font-size:15px;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text);padding:9px 16px;transition:.2s}
+.st-modes button[aria-pressed="true"]{background:#00c85322;border-color:var(--green2);color:var(--green2);font-weight:700}
+.st-btn:hover,.st-modes button:hover{border-color:var(--green2)}
+.st-btn:focus-visible,.st-modes button:focus-visible,.st-field:focus-visible{outline:2px solid var(--green2);outline-offset:2px}
+.st-btn.primary{background:linear-gradient(92deg,var(--green),var(--green2));color:#04150a;border-color:transparent;font-weight:700;min-width:150px}
+.st-btn[hidden]{display:none}
+.st-clock{font-family:"Bengali Numerals","Baloo Da 2",sans-serif;font-size:clamp(64px,13vw,104px);font-weight:700;line-height:1;letter-spacing:.02em;text-align:center;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+#study-timer[data-mode="short"] .st-clock,#study-timer[data-mode="long"] .st-clock{color:var(--gold)}
+.st-label{text-align:center;color:var(--muted);margin:0 0 12px}
+.st-progress{height:8px;border-radius:99px;background:#04150a;border:1px solid var(--line);overflow:hidden;margin:0 0 18px}
+.st-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--green2));transition:width .5s linear}
+#study-timer[data-mode="short"] .st-progress i,#study-timer[data-mode="long"] .st-progress i{background:var(--gold)}
+.st-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0 6px}
+.st-message{min-height:1.6em;text-align:center;color:var(--green2);font-weight:600;margin:10px 0 0}
+.st-tick{display:block;margin:10px auto 0}
+.st-field{width:100%;font-family:inherit;font-size:15px;color:var(--text);background:rgba(0,0,0,.18);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.st-field option,.st-field optgroup{background:var(--bg);color:var(--text)}
+.st-label-text{display:block;font-weight:600;margin:0 0 6px;font-size:14.5px}
+.st-more{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.st-more summary{cursor:pointer;color:var(--muted);font-weight:600}
+.st-prefs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.st-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.st-row .st-field{flex:1;min-width:120px;width:auto}
+.st-note-status,.st-status{color:var(--muted);font-size:13.5px;margin:8px 0 0;min-height:1.4em}
+.st-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.st-stats div{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.st-stats small{display:block;color:var(--muted);font-size:12.5px}
+.st-stats b{font-size:18px}
+.week-chart{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;height:190px}
+.week-chart li{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+.week-chart b{font-size:12.5px;color:var(--muted);font-weight:600}
+.wc-bar{flex:1;width:100%;max-width:38px;display:flex;align-items:flex-end;background:rgba(0,0,0,.18);border-radius:10px;overflow:hidden}
+.wc-bar i{display:block;width:100%;min-height:2px;background:linear-gradient(0deg,var(--green),var(--green2));border-radius:10px 10px 0 0}
+.week-chart small{font-size:12.5px;color:var(--muted)}
+.week-chart .is-today b,.week-chart .is-today small{color:var(--green2);font-weight:700}
+.st-chapters{list-style:none;margin:10px 0 0;padding:0}
+.st-chapters li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.st-chapters li span{color:var(--muted)}.st-chapters li b{white-space:nowrap}
+.st-h3{font-size:16px;margin:20px 0 4px}
+.st-empty{color:var(--muted);font-size:14px;margin:8px 0 0}
+.st-note-area{min-height:180px;resize:vertical;line-height:1.6}
+.st-note-area:disabled{opacity:.55}
+.st-notes{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}
+.st-notes li{border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.st-notes .note-open{all:unset;cursor:pointer;font-weight:700;color:var(--green2)}
+.st-notes .note-open:focus-visible{outline:2px solid var(--green2);outline-offset:2px}
+.st-notes small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.st-notes p{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font-size:14px;color:var(--text)}
+.st-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.st-links a{border:1px solid var(--line);border-radius:12px;padding:8px 14px;color:var(--green2);font-weight:600}
+/* Today's tasks */
+.tasks-card{max-width:860px}
+.tasks-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.tasks-head small{color:var(--gold);font-weight:700}
+.task-list{list-style:none;margin:14px 0 0;padding:0}
+.task-list li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.task-list label{flex:1;display:flex;align-items:flex-start;gap:10px;cursor:pointer;min-width:0}
+.task-list input[type="checkbox"]{width:20px;height:20px;flex:none;margin-top:3px;accent-color:var(--green)}
+.task-list span{word-break:break-word}
+.task-list small{display:block;color:var(--muted);font-size:12px;margin-left:auto;white-space:nowrap;padding-left:8px}
+.task-list li.done span{text-decoration:line-through;color:var(--muted)}
+.task-list button{font-family:inherit;cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:5px 10px;font-size:13px}
+.task-list button:hover{border-color:var(--green2);color:var(--text)}
+.task-list .task-del{padding:5px 9px}
+.tasks-old{margin-top:16px}
+.tasks-old summary{cursor:pointer;color:var(--gold);font-weight:600}
+.tasks-old[hidden]{display:none}
+:root[data-theme="light"] .st-progress,:root[data-theme="light"] .wc-bar{background:#dcebe1}
+:root[data-theme="light"] .st-field{background:#fff}
+:root[data-theme="light"] .st-btn.primary{background:#087348;color:#fff}
+:root[data-theme="light"] .st-modes button[aria-pressed="true"]{background:#dff1e5}
+@media(max-width:860px){.st-grid{grid-template-columns:1fr}.st-prefs{grid-template-columns:1fr 1fr 1fr}.st-card{padding:18px}}
+@media(max-width:420px){.st-prefs{grid-template-columns:1fr}.week-chart{gap:4px}}
+@media(prefers-reduced-motion:reduce){.st-progress i{transition:none}}

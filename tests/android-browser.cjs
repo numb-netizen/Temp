@@ -67,6 +67,45 @@ const {chromium} = require('playwright-core');
       assert.equal(await page.locator('.bangla2-image img').first().isVisible(), true);
       await page.close();
     }
+    // Study timer, notes and today's tasks: real clicks in Chrome with a fake clock, both widths and themes.
+    for (const width of [360, 1440]) {
+      const page = await browser.newPage({viewport:{width, height:800}});
+      await page.route('**/*', route => route.request().url().startsWith('http://127.0.0.1:8765/') ? route.continue() : route.abort());
+      const errors = []; page.on('pageerror', e => errors.push(e.message));
+      await page.clock.install({time: new Date('2026-12-03T20:00:00+06:00')});
+      await page.goto('http://127.0.0.1:8765/study-timer.html');
+      assert.equal(await page.locator('#timerDisplay').textContent(), '২৫:০০');
+      await page.locator('#timerChapter').selectOption('physics:1');
+      await page.locator('#timerStart').click();
+      await page.clock.runFor(25 * 60 * 1000 + 1000);
+      await page.locator('#timerMessage').getByText('২৫ মিনিট পড়া যোগ হলো', {exact:false}).waitFor();
+      assert.equal(await page.locator('#study-timer').getAttribute('data-mode'), 'short');
+      assert.equal(await page.locator('#statToday').textContent(), '২৫ মিনিট');
+      assert.equal(await page.locator('#weekChart li').count(), 7);
+      await page.locator('#timerTick').click();
+      assert.equal(await page.evaluate(() => localStorage.getItem('hsc2027:physics:1')), '1');
+      await page.locator('#noteChapter').selectOption('physics:1');
+      await page.locator('#noteText').fill('ডট গুণফল: A·B = AB cosθ');
+      await page.locator('#noteSave').click();
+      assert.equal(await page.locator('#noteList li').count(), 1);
+      await page.reload();
+      assert.equal(await page.locator('#statToday').textContent(), '২৫ মিনিট', 'kept after reload');
+      assert.equal(await page.locator('#noteList li p').textContent(), 'ডট গুণফল: A·B = AB cosθ');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `study timer overflow ${width}`);
+      await page.locator('.theme-toggle').click();
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      await page.locator('#progress-backup summary').click();
+      await page.locator('#backupMake').click();
+      assert.match(await page.locator('#backupCode').inputValue(), /^HSC27-/);
+      await page.goto('http://127.0.0.1:8765/routine.html');
+      await page.locator('#taskInput').fill('ICT MCQ ২০টা');
+      await page.locator('#taskForm button[type="submit"]').click();
+      await page.locator('#taskList li input[type="checkbox"]').check();
+      assert.equal(await page.locator('#taskSummary').textContent(), '১টি কাজের মধ্যে ১টি শেষ — দারুণ! 🎉');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `routine overflow ${width}`);
+      assert.deepEqual(errors, [], `study tools script errors at ${width}`);
+      await page.close();
+    }
     // Feedback is in normal page flow, not the navigation or a floating overlay.
     // Intercept submissions so tests never create an issue.
     for (const width of [320, 360, 768, 1201, 1440]) {
