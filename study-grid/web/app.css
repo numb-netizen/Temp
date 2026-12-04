@@ -1,0 +1,170 @@
+:root {
+  --bg-primary: #0B1020;
+  --bg-secondary: #111827;
+  --bg-card: #182235;
+  --border-color: rgba(148, 163, 184, 0.14);
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+}
+html.light-theme {
+  --bg-primary: #F1F5F9;
+  --bg-secondary: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --border-color: rgba(15, 23, 42, 0.10);
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Inter', 'Hind Siliguri', sans-serif;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.app-surface {
+  background-color: var(--bg-secondary);
+  border-color: var(--border-color);
+}
+
+.app-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 18px;
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.28);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+html.light-theme .app-card {
+  box-shadow: 0 6px 20px -6px rgba(15, 23, 42, 0.08);
+}
+
+.glow-primary {
+  box-shadow: 0 0 24px rgba(59, 130, 246, 0.25), 0 0 40px rgba(139, 92, 246, 0.15);
+}
+
+.gradient-brand {
+  background: linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%);
+}
+
+.gradient-cyan {
+  background: linear-gradient(135deg, #22D3EE 0%, #3B82F6 100%);
+}
+
+.gradient-card-hero {
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.22) 0%, rgba(139, 92, 246, 0.22) 55%, rgba(34, 211, 238, 0.12) 100%);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 999px;
+}
+
+/* Splash Animation */
+@keyframes pulseGrid {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 18px rgba(59,130,246,0.55)); }
+  50% { transform: scale(1.06); filter: drop-shadow(0 0 28px rgba(139,92,246,0.75)); }
+}
+.splash-logo-anim {
+  animation: pulseGrid 1.6s infinite ease-in-out;
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.screen-enter {
+  animation: fadeSlideUp 0.24s ease-out forwards;
+}
+
+/* Input styling */
+.sg-input {
+  background-color: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  color: var(--text-primary);
+  border-radius: 14px;
+  padding: 10px 14px;
+  width: 100%;
+  font-size: 0.925rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+html.light-theme .sg-input {
+  background-color: #F8FAFC;
+  border-color: rgba(15, 23, 42, 0.16);
+}
+.sg-input:focus {
+  border-color: #3B82F6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+  
+
+/* ---- Offline app additions ---- */
+html { -webkit-text-size-adjust: 100%; }
+body { font-family: 'Hind Siliguri', 'Inter', sans-serif; }
+html[lang="en"] body { font-family: 'Inter', 'Hind Siliguri', sans-serif; }
+/* Bengali text needs a little more line height than Latin. */
+html[lang="bn"] body { line-height: 1.6; }
+.sg-input { min-height: 44px; }
+select.sg-input { padding-right: 32px; }
+button, [data-act], label { touch-action: manipulation; }
+:focus-visible { outline: 2px solid #22D3EE; outline-offset: 2px; }
+.nav-btn { min-width: 56px; min-height: 48px; }
+.tabular { font-variant-numeric: tabular-nums; }
+.break-anywhere { overflow-wrap: anywhere; }
+.note-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+#modalContent { overscroll-behavior: contain; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* Light theme: the original only recoloured cards and inputs; these keep the dark-only utility colours readable. */
+html.light-theme .text-white { color: #0F172A; }
+/* Text on coloured buttons stays white (simple selectors so old Android WebViews apply them). */
+html.light-theme .gradient-brand.text-white, html.light-theme .gradient-brand .text-white, html.light-theme .bg-rose-600.text-white,
+html.light-theme .text-white.bg-\[\#3B82F6\], html.light-theme .peer:checked ~ .peer-checked\:text-white, html.light-theme #splashScreen .text-white, html.light-theme .sg-keep-white { color: #FFFFFF; }
+html.light-theme .text-slate-100, html.light-theme .text-slate-200, html.light-theme .text-slate-300 { color: #334155; }
+html.light-theme .text-slate-400 { color: #475569; }
+html.light-theme .text-slate-500 { color: #64748B; }
+html.light-theme .text-cyan-300, html.light-theme .text-cyan-400, html.light-theme .text-\[\#22D3EE\] { color: #0E7490; }
+html.light-theme .text-emerald-300, html.light-theme .text-emerald-400, html.light-theme .text-\[\#22C55E\] { color: #15803D; }
+html.light-theme .text-amber-400 { color: #B45309; }
+html.light-theme .text-purple-300, html.light-theme .text-purple-400 { color: #6D28D9; }
+html.light-theme .text-blue-200, html.light-theme .text-blue-300 { color: #1D4ED8; }
+html.light-theme .text-rose-300, html.light-theme .text-rose-400 { color: #BE123C; }
+html.light-theme .bg-slate-800, html.light-theme .bg-slate-800\/60 { background-color: #E2E8F0; }
+html.light-theme .bg-slate-900\/35, html.light-theme .bg-slate-900\/40, html.light-theme .bg-slate-900\/45,
+html.light-theme .bg-slate-900\/50, html.light-theme .bg-slate-900\/60, html.light-theme .bg-slate-900\/70,
+html.light-theme .bg-slate-900\/80 { background-color: #F1F5F9; }
+html.light-theme .bg-\[\#0B1020\]\/70, html.light-theme .bg-\[\#0B1020\]\/75, html.light-theme .bg-\[\#0B1020\]\/80 { background-color: rgba(255, 255, 255, 0.85); }
+html.light-theme .border-slate-700, html.light-theme .border-slate-800, html.light-theme .border-slate-800\/60,
+html.light-theme .border-slate-800\/70, html.light-theme .border-slate-800\/80, html.light-theme .border-white\/10 { border-color: rgba(15, 23, 42, 0.12); }
+html.light-theme .divide-slate-800\/60 > * + * { border-color: rgba(15, 23, 42, 0.08); }
+html.light-theme .hover\:bg-slate-800:hover, html.light-theme .hover\:bg-slate-700:hover { background-color: #CBD5E1; }
+html.light-theme .hover\:text-white:hover { color: #0F172A; }
+html.light-theme .ring-offset-\[\#182235\] { --tw-ring-offset-color: #FFFFFF; }
+html.light-theme .ring-white { --tw-ring-color: #0F172A; }
+html.light-theme #modalBackdrop { background-color: rgba(15, 23, 42, 0.45); }
+
+/* Letter-spacing breaks Bengali conjuncts; keep it for Latin only. */
+html[lang="bn"] .tracking-wide, html[lang="bn"] .tracking-wider, html[lang="bn"] .tracking-widest, html[lang="bn"] .tracking-tight { letter-spacing: normal; }
+
+/* Fallback for WebViews older than Chrome 88, which skip Tailwind's :where() button reset. */
+button { -webkit-appearance: button; background-color: transparent; background-image: none; }

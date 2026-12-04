@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_timer">পড়ার টাইমার</string>
+    <string name="channel_timer_desc">পড়ার সেশন বা বিরতি শেষ হলে</string>
+    <string name="channel_reminder">প্রতিদিন পড়ার রিমাইন্ডার</string>
+    <string name="channel_reminder_desc">সেটিংসে বেছে নেওয়া সময়ে রিমাইন্ডার</string>
+    <string name="default_timer_title">StudyGrid টাইমার শেষ</string>
+    <string name="default_reminder_title">পড়ার সময় হয়েছে</string>
+    <string name="default_reminder_text">StudyGrid খুলে আজকের লক্ষ্যগুলো দেখে নাও।</string>
+    <string name="no_file_app">ফাইল বাছাই করার কোনো অ্যাপ পাওয়া যায়নি।</string>
+</resources>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">StudyGrid</string>
+    <string name="channel_timer">Study timer</string>
+    <string name="channel_timer_desc">When a focus session or break ends</string>
+    <string name="channel_reminder">Daily study reminder</string>
+    <string name="channel_reminder_desc">A reminder at the time you choose in Settings</string>
+    <string name="default_timer_title">StudyGrid timer finished</string>
+    <string name="default_reminder_title">Time to study</string>
+    <string name="default_reminder_text">Open StudyGrid and check today\'s goals.</string>
+    <string name="no_file_app">No app found to choose a file.</string>
+</resources>
