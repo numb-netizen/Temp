@@ -13,19 +13,24 @@
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .hero-sparkles{display:none}
-  .blob,.college-identity img,.dabi-teaser-icon,.marquee-track{animation:none!important}
+  .blob,.college-identity img,.dabi-teaser-icon{animation:none!important}
   .reveal{opacity:1;transform:none;transition:none}
   *,*::before,*::after{transition-duration:0.01ms!important;animation-duration:0.01ms!important;animation-iteration-count:1!important}
 }
-/* The control also pauses the existing marquee and background effects. */
+/* The control also pauses the background effects. */
 .motion-toggle{font:inherit;font-size:13px;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:9px;padding:6px 10px;cursor:pointer}
 .motion-toggle:hover,.motion-toggle:focus-visible{color:var(--text);border-color:var(--green2)}
 .motion-toggle:focus-visible{outline:2px solid var(--green2);outline-offset:3px}
 .motion-toggle[hidden]{display:none}
 .motion-paused .hero-sparkles{display:none}
-.motion-paused .blob,.motion-paused .college-identity img,.motion-paused .dabi-teaser-icon,.motion-paused .marquee-track{animation:none!important}
+.motion-paused .blob,.motion-paused .college-identity img,.motion-paused .dabi-teaser-icon{animation:none!important}
 .motion-paused .reveal{opacity:1;transform:none;transition:none}
 .motion-paused *, .motion-paused *::before, .motion-paused *::after{transition-duration:0.01ms!important;animation-duration:0.01ms!important;animation-iteration-count:1!important}
+
+/* The news marquee carries information, so it keeps scrolling (30s loop) even when animations are
+   turned off by the site control or the phone's reduce-motion setting; hover still pauses it. */
+.marquee .marquee-track,.motion-paused .marquee .marquee-track{animation:scroll 30s linear infinite!important}
+.marquee:hover .marquee-track{animation-play-state:paused!important}
 
 /* Different decorative motions; they never block the page or the controls. */
 .hero-orbits{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
