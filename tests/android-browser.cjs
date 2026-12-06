@@ -361,7 +361,7 @@ const {chromium} = require('playwright-core');
           assert.equal(await page.locator('.hero-orbits').isVisible(), false);
           assert.equal(await page.locator('h2.title').first().evaluate(el => getComputedStyle(el).animationName), 'none');
           assert.equal(await page.locator('.motion-toggle').isVisible(), false);
-          assert.equal(await page.locator('.marquee-track').evaluate(el => getComputedStyle(el).animationName), 'none');
+          assert.deepEqual(await page.locator('.marquee-track').evaluate(el => { const c = getComputedStyle(el); return [c.animationName, c.animationDuration, c.animationIterationCount]; }), ['scroll', '30s', 'infinite'], 'marquee keeps scrolling when animations are off');
           assert.equal(await page.locator('.reveal').first().evaluate(el => getComputedStyle(el).opacity), '1');
         } else {
           assert.equal(await page.locator('.hero-ambient').isVisible(), true);
@@ -373,7 +373,7 @@ const {chromium} = require('playwright-core');
           assert.deepEqual(await effectNames(), effectSelectors.map(() => 'none'));
           assert.equal(await page.locator('.hero-orbits').isVisible(), false);
           assert.equal(await page.locator('.motion-toggle').textContent(), 'অ্যানিমেশন চালু');
-          assert.equal(await page.locator('.marquee-track').evaluate(el => getComputedStyle(el).animationName), 'none');
+          assert.deepEqual(await page.locator('.marquee-track').evaluate(el => { const c = getComputedStyle(el); return [c.animationName, c.animationDuration, c.animationIterationCount]; }), ['scroll', '30s', 'infinite'], 'marquee keeps scrolling when animations are off');
           assert.equal(await page.locator('h2.title').first().evaluate(el => getComputedStyle(el).animationName), 'none');
           await page.goto('http://127.0.0.1:8765/commerce.html');
           assert.equal(await page.locator('h1').evaluate(el => getComputedStyle(el).animationName), 'none');
