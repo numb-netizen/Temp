@@ -85,7 +85,7 @@ h1{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:clamp(40px,7vw,
 .stat b{font-family:"Baloo Da 2";font-size:32px;color:var(--green2);display:block}
 .stat span{color:var(--muted);font-size:14px}
 .marquee{border-block:1px solid var(--line);background:#0a1f14;overflow:hidden;padding:13px 0;white-space:nowrap}
-.marquee-track{display:inline-block;animation:scroll var(--mq-duration,21s) linear infinite;font-weight:600;color:var(--muted)}
+.marquee-track{display:inline-block;animation:scroll var(--mq-duration,14s) linear infinite;font-weight:600;color:var(--muted)}
 .marquee-track span{margin:0 22px}
 .marquee-track i{color:var(--red);font-style:normal}
 @keyframes scroll{to{transform:translateX(-50%)}}

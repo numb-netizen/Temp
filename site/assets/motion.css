@@ -27,10 +27,10 @@
 .motion-paused .reveal{opacity:1;transform:none;transition:none}
 .motion-paused *, .motion-paused *::before, .motion-paused *::after{transition-duration:0.01ms!important;animation-duration:0.01ms!important;animation-iteration-count:1!important}
 
-/* The news marquee carries information, so it keeps scrolling at speed 40 (40 px per second; the
+/* The news marquee carries information, so it keeps scrolling at speed 60 (60 px per second; the
    page script sets --mq-duration from the text width) even when animations are turned off by the
    site control or the phone's reduce-motion setting; hover still pauses it. */
-.marquee .marquee-track,.motion-paused .marquee .marquee-track{animation:scroll var(--mq-duration,21s) linear infinite!important}
+.marquee .marquee-track,.motion-paused .marquee .marquee-track{animation:scroll var(--mq-duration,14s) linear infinite!important}
 .marquee:hover .marquee-track{animation-play-state:paused!important}
 
 /* Different decorative motions; they never block the page or the controls. */

@@ -361,7 +361,7 @@ const {chromium} = require('playwright-core');
           assert.equal(await page.locator('.hero-orbits').isVisible(), false);
           assert.equal(await page.locator('h2.title').first().evaluate(el => getComputedStyle(el).animationName), 'none');
           assert.equal(await page.locator('.motion-toggle').isVisible(), false);
-          assert.deepEqual(await page.locator('.marquee-track').evaluate(el => { const c = getComputedStyle(el); const speed = (el.scrollWidth / 2) / parseFloat(c.animationDuration); return [c.animationName, c.animationIterationCount, Math.abs(speed - 40) < 1]; }), ['scroll', 'infinite', true], 'marquee keeps scrolling at 40 px/s when animations are off');
+          assert.deepEqual(await page.locator('.marquee-track').evaluate(el => { const c = getComputedStyle(el); const speed = (el.scrollWidth / 2) / parseFloat(c.animationDuration); return [c.animationName, c.animationIterationCount, Math.abs(speed - 60) < 1]; }), ['scroll', 'infinite', true], 'marquee keeps scrolling at 60 px/s when animations are off');
           assert.equal(await page.locator('.reveal').first().evaluate(el => getComputedStyle(el).opacity), '1');
         } else {
           assert.equal(await page.locator('.hero-ambient').isVisible(), true);
@@ -373,7 +373,7 @@ const {chromium} = require('playwright-core');
           assert.deepEqual(await effectNames(), effectSelectors.map(() => 'none'));
           assert.equal(await page.locator('.hero-orbits').isVisible(), false);
           assert.equal(await page.locator('.motion-toggle').textContent(), 'অ্যানিমেশন চালু');
-          assert.deepEqual(await page.locator('.marquee-track').evaluate(el => { const c = getComputedStyle(el); const speed = (el.scrollWidth / 2) / parseFloat(c.animationDuration); return [c.animationName, c.animationIterationCount, Math.abs(speed - 40) < 1]; }), ['scroll', 'infinite', true], 'marquee keeps scrolling at 40 px/s when animations are off');
+          assert.deepEqual(await page.locator('.marquee-track').evaluate(el => { const c = getComputedStyle(el); const speed = (el.scrollWidth / 2) / parseFloat(c.animationDuration); return [c.animationName, c.animationIterationCount, Math.abs(speed - 60) < 1]; }), ['scroll', 'infinite', true], 'marquee keeps scrolling at 60 px/s when animations are off');
           assert.equal(await page.locator('h2.title').first().evaluate(el => getComputedStyle(el).animationName), 'none');
           await page.goto('http://127.0.0.1:8765/commerce.html');
           assert.equal(await page.locator('h1').evaluate(el => getComputedStyle(el).animationName), 'none');

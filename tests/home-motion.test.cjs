@@ -78,6 +78,6 @@ test('ambient background is decorative, bounded, offline and respects motion pre
   for (const name of ['aurora-drift','trace-flow','comet-pass']) assert.ok(css.includes(`@keyframes ${name}`),name);
   assert.match(css, /@media\(prefers-reduced-motion:reduce\)\{\.hero-ambient\{display:none\}/);
   assert.match(css, /\.motion-paused \.hero-ambient\{display:none\}/);
-  assert.match(html, /href="assets\/motion\.css\?v=6"/);
+  assert.match(html, /href="assets\/motion\.css\?v=7"/);
   assert.ok(require('../scripts/offline-manifest.cjs').makeManifest(site).files.some(x => x.path === 'assets/motion.css'));
 });

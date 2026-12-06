@@ -28,9 +28,9 @@
     })(window, document, "clarity", "script", "zg4l4nikx2");
 </script>
 <script src="assets/heading-motion.js?v=1"></script>
-<link rel="stylesheet" href="assets/style.css?v=20261204-speed40">
+<link rel="stylesheet" href="assets/style.css?v=20261204-speed60">
 <link rel="stylesheet" href="assets/heading-motion.css?v=1">
-<link rel="stylesheet" href="assets/motion.css?v=6">
+<link rel="stylesheet" href="assets/motion.css?v=7">
 <link rel="stylesheet" href="assets/feedback.css?v=2">
 <link rel="stylesheet" href="assets/theme.css?v=1">
 <link rel="stylesheet" href="assets/light-motion.css?v=1">
@@ -289,8 +289,8 @@ const words = ["বিজ্ঞান", "মানবিক", "ব্যবস�
 const seq = words.map(w => `<span>${w}</span><i>✦</i>`).join("");
 const mq = document.getElementById("mq");
 mq.innerHTML = seq + seq;
-// Marquee speed 40: the text moves 40 pixels per second on every screen, whatever its length.
-const MQ_SPEED = 40;
+// Marquee speed 60: the text moves 60 pixels per second on every screen, whatever its length.
+const MQ_SPEED = 60;
 function setMarqueeSpeed() {
   const distance = mq.scrollWidth / 2;
   if (distance > 0) mq.style.setProperty("--mq-duration", (distance / MQ_SPEED).toFixed(2) + "s");
