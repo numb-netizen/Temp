@@ -273,6 +273,8 @@ footer{border-top:1px solid var(--line);background:#050f09;padding:44px 0 30px}
 .temporary-credit{text-align:center;color:var(--muted);font-size:13px;margin:20px 0 0;letter-spacing:.04em}
 .temporary-credit strong{color:var(--green2);font-weight:700}
 .temporary-credit[hidden]{display:none}
+.temporary-credit a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.temporary-credit a:hover,.temporary-credit a:focus-visible{color:var(--text)}
 
 /* WhatsApp contact */
 .contact-info{scroll-margin-top:90px}

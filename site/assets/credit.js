@@ -2,8 +2,8 @@
    site script so cached files or unrelated errors cannot hide them early. */
 (() => {
   const notes = [
-    // "Made by" credit: the original 21 November deadline, extended by 10 days.
-    ['temporary-credit', '2026-12-01T12:43:22Z'],
+    // "Made by" credit: brought back on 7 December 2026 for 7 months.
+    ['temporary-credit', '2027-07-07T17:18:00Z'],
     // "ICT চতুর্থ অধ্যায় থেকে অনুপ্রাণিত" line: shown for one month from 19 November.
     ['ict-inspiration', '2026-12-19T12:43:22Z'],
   ];
