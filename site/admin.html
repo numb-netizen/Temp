@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07130d">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="HSC 2027 সাইটের অ্যাডমিন প্যানেল — নোটিশ, স্ক্রলিং লেখা ও লিংক বদলানোর জন্য, শুধু সাইট পরিচালকদের।">
+<title>অ্যাডমিন প্যানেল | চুনারুঘাট HSC 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&amp;family=Baloo+Da+2:wght@600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="icon" href="assets/study-logo-96.png" type="image/png">
+<script src="assets/theme.js?v=1"></script>
+<link rel="stylesheet" href="assets/style.css?v=20261207-credit">
+<link rel="stylesheet" href="assets/admin.css?v=1">
+<link rel="stylesheet" href="assets/theme.css?v=1">
+</head>
+<body>
+<a class="skip-link" href="#main">মূল বিষয়বস্তুতে যান</a>
+<nav>
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html"><img class="brand-logo" src="assets/study-logo-192.webp" width="44" height="44" alt=""><span class="brand-copy"><span class="brand-name" lang="en">Chunarughat Government College</span><span class="brand-batch">HSC <em>2027</em></span></span></a>
+    <button class="theme-toggle" type="button" aria-label="লাইট মোড" aria-pressed="false" title="লাইট মোড চালু করো" hidden><span aria-hidden="true">☀️</span></button>
+  </div>
+</nav>
+<main id="main" tabindex="-1" class="admin-page">
+  <div class="wrap admin-wrap">
+    <div class="crumbs"><a href="index.html">হোম</a><span class="sep">›</span><span class="cur">অ্যাডমিন</span></div>
+    <h1>অ্যাডমিন <span class="grad">প্যানেল</span></h1>
+    <p class="lead">নোটিশ, স্ক্রলিং লেখা আর লিংক এখান থেকে বদলাও। সেভ করলেই হোমপেজে দেখাবে — কোড বা GitHub লাগবে না।</p>
+    <noscript><p class="admin-msg is-error">এই পেজ চালাতে JavaScript চালু রাখতে হবে।</p></noscript>
+    <p class="admin-msg" id="adminStatus" role="status" aria-live="polite" hidden></p>
+
+    <!-- SIGN IN / FIRST-TIME SETUP -->
+    <div class="admin-card" id="authView" hidden>
+      <div class="admin-tabs" role="tablist" aria-label="প্রবেশের ধরন">
+        <button type="button" role="tab" id="tabLogin" aria-selected="true" aria-controls="loginForm">লগইন</button>
+        <button type="button" role="tab" id="tabSetup" aria-selected="false" aria-controls="setupForm">নতুন অ্যাকাউন্ট (সেটআপ কোড)</button>
+      </div>
+      <form id="loginForm" class="admin-form" role="tabpanel" aria-labelledby="tabLogin">
+        <label>ইমেইল<input name="email" type="email" autocomplete="username" required maxlength="120"></label>
+        <label>পাসওয়ার্ড<input name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="72"></label>
+        <button class="btn btn-p" type="submit">লগইন করো</button>
+        <p class="admin-hint">পাসওয়ার্ড ভুলে গেলে অন্য একজন অ্যাডমিনের কাছ থেকে নতুন সেটআপ কোড নিয়ে নতুন ইমেইলে অ্যাকাউন্ট খোলো।</p>
+      </form>
+      <form id="setupForm" class="admin-form" role="tabpanel" aria-labelledby="tabSetup" hidden>
+        <p class="admin-hint">সেটআপ কোড একবারই কাজ করে। কোডটি তোমাকে সাইট পরিচালক দেবেন।</p>
+        <label>সেটআপ কোড<input name="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required placeholder="HSC-XXXX-XXXX-XXXX" maxlength="24"></label>
+        <label>তোমার নাম (অন্য অ্যাডমিনরা দেখবে)<input name="name" type="text" autocomplete="nickname" required maxlength="40"></label>
+        <label>ইমেইল (লগইনের জন্য — কাউকে দেখানো হয় না)<input name="email" type="email" autocomplete="username" required maxlength="120"></label>
+        <label>পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label>
+        <label>পাসওয়ার্ড আবার<input name="password2" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label>
+        <button class="btn btn-p" type="submit">অ্যাকাউন্ট খোলো</button>
+      </form>
+    </div>
+
+    <!-- SIGNED IN -->
+    <div id="appView" hidden>
+      <div class="admin-bar">
+        <span>স্বাগতম, <b id="meName"></b></span>
+        <span class="admin-bar-actions"><a class="admin-link" href="index.html" target="_blank" rel="noopener">হোমপেজ দেখো ↗</a><button type="button" class="admin-small" id="logoutBtn">লগআউট</button></span>
+      </div>
+      <div class="admin-tabs admin-sections" role="tablist" aria-label="কী বদলাবে">
+        <button type="button" role="tab" data-tab="notice" aria-selected="true">📢 নোটিশ</button>
+        <button type="button" role="tab" data-tab="marquee" aria-selected="false">➡️ স্ক্রলিং লেখা</button>
+        <button type="button" role="tab" data-tab="link" aria-selected="false">🔗 লিংক</button>
+        <button type="button" role="tab" data-tab="admins" aria-selected="false">👥 অ্যাডমিন</button>
+      </div>
+
+      <section class="admin-card" id="itemsView" aria-labelledby="listTitle">
+        <div class="admin-toolbar">
+          <h2 id="listTitle">নোটিশ</h2>
+          <button type="button" class="btn btn-p admin-new" id="newItemBtn">+ নতুন</button>
+        </div>
+        <p class="admin-hint" id="kindHint"></p>
+        <form id="itemForm" class="admin-form admin-editor" hidden>
+          <h3 id="formTitle">নতুন নোটিশ</h3>
+          <label><span data-label="title">শিরোনাম</span><input name="title" type="text" required maxlength="200"></label>
+          <label data-field="body"><span data-label="body">বিস্তারিত</span><textarea name="body" rows="6" maxlength="4000"></textarea></label>
+          <label data-field="url"><span data-label="url">লিংক (ঐচ্ছিক)</span><input name="url" type="text" inputmode="url" maxlength="500" placeholder="https://... অথবা teachers.html"></label>
+          <label data-field="icon">আইকন (একটি ইমোজি)<input name="icon" type="text" maxlength="8" placeholder="🔗"></label>
+          <div data-field="image" class="admin-image">
+            <label>নোটিশের ছবি (ঐচ্ছিক)<input name="image" type="file" accept="image/*"></label>
+            <img id="imagePreview" alt="" hidden>
+            <label class="admin-check" id="removeImageRow" hidden><input name="removeImage" type="checkbox"> ছবিটি সরিয়ে দাও</label>
+            <p class="admin-hint">ছবি নিজে থেকে ছোট (WebP) করে নেওয়া হয়, তাই মোবাইল ডেটা কম লাগে।</p>
+          </div>
+          <div class="admin-row">
+            <label>কখন থেকে দেখাবে<input name="starts_at" type="datetime-local"></label>
+            <label>কখন পর্যন্ত<input name="ends_at" type="datetime-local"></label>
+          </div>
+          <p class="admin-hint">দুটোই খালি রাখলে এখনই দেখাবে এবং মুছে না দেওয়া পর্যন্ত থাকবে। সময় বাংলাদেশের সময়ে।</p>
+          <div class="admin-row">
+            <label class="admin-check"><input name="published" type="checkbox" checked> সাইটে দেখাও</label>
+            <label>ক্রম (ছোট সংখ্যা আগে)<input name="sort" type="number" value="0" min="-999" max="999" step="1"></label>
+          </div>
+          <div class="admin-actions">
+            <button class="btn btn-p" type="submit">সেভ করো</button>
+            <button class="btn btn-g" type="button" id="cancelEdit">বাতিল</button>
+          </div>
+        </form>
+        <ul class="admin-list" id="itemList"></ul>
+      </section>
+
+      <section class="admin-card" id="adminsView" aria-labelledby="adminsTitle" hidden>
+        <h2 id="adminsTitle">অ্যাডমিনরা</h2>
+        <ul class="admin-list" id="adminList"></ul>
+        <h3>নতুন অ্যাডমিন যোগ করো</h3>
+        <form id="codeForm" class="admin-form">
+          <label>কার জন্য (শুধু মনে রাখার জন্য)<input name="note" type="text" maxlength="60" placeholder="যেমন: Mahadin"></label>
+          <button class="btn btn-p" type="submit">সেটআপ কোড বানাও</button>
+        </form>
+        <div class="admin-code" id="newCode" hidden>
+          <p>এই কোডটি তাকে দাও। এটা <b>একবারই</b> কাজ করবে, ১৪ দিন পর বাতিল হবে, আর এখান থেকে সরে গেলে আর দেখা যাবে না।</p>
+          <code id="newCodeText"></code>
+          <button type="button" class="admin-small" id="copyCode">কপি করো</button>
+        </div>
+        <ul class="admin-list admin-codes" id="codeList"></ul>
+        <h3>আমার নাম</h3>
+        <form id="nameForm" class="admin-form">
+          <label>নাম<input name="name" type="text" required maxlength="40"></label>
+          <button class="btn btn-g" type="submit">নাম বদলাও</button>
+        </form>
+        <h3>আমার পাসওয়ার্ড বদলাও</h3>
+        <form id="pwForm" class="admin-form">
+          <label>নতুন পাসওয়ার্ড<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label>
+          <label>আবার লেখো<input name="password2" type="password" autocomplete="new-password" required minlength="8" maxlength="72"></label>
+          <button class="btn btn-g" type="submit">পাসওয়ার্ড বদলাও</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</main>
+<footer>
+  <h2 class="sr-only">সাইটের লিংক ও যোগাযোগ</h2>
+  <div class="wrap">
+    <div class="copy"><span>© <span id="year"></span> HSC 2027 · চুনারুঘাট সরকারি কলেজ</span></div>
+  </div>
+</footer>
+<script src="assets/admin.js?v=1"></script>
+</body>
+</html>
