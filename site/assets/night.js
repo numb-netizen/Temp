@@ -11,6 +11,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var status = $('adminStatus');
   var session = null, me = null, kind = 'notice', items = [], editing = null;
+  var form = $('itemForm');
 
   var KINDS = {
     notice: {title: 'নোটিশ', one: 'নোটিশ', hint: 'হোমপেজের মার্কির ঠিক নিচে "নোটিশ ও ঘোষণা" অংশে দেখাবে। ছবি আর লিংক দেওয়া যায়।',
@@ -157,6 +158,7 @@
     if (admins) { loadAdmins(); return; }
     kind = name;
     $('listTitle').textContent = KINDS[kind].title;
+    $('newItemBtn').textContent = '+ নতুন ' + KINDS[kind].one + ' যোগ করো';
     $('kindHint').textContent = KINDS[kind].hint;
     loadItems();
   }
@@ -182,7 +184,15 @@
   function drawItems() {
     var list = $('itemList');
     list.textContent = '';
-    if (!items.length) { list.appendChild(el('li', 'admin-empty', 'এখনো কিছু নেই। "+ নতুন" চাপো।')); return; }
+    if (!items.length) {
+      var empty = el('li', 'admin-empty-card');
+      empty.appendChild(el('p', null, 'এখনো কোনো ' + KINDS[kind].one + ' নেই।'));
+      var first = el('button', 'btn btn-p admin-new', '+ প্রথম ' + KINDS[kind].one + ' যোগ করো'); first.type = 'button';
+      first.addEventListener('click', function () { openEditor(null); });
+      empty.appendChild(first);
+      list.appendChild(empty);
+      return;
+    }
     items.forEach(function (it) {
       var li = el('li', 'admin-item'), s = state(it);
       var head = el('div', 'admin-item-head');
@@ -191,7 +201,7 @@
       li.appendChild(head);
       var meta = [];
       if (it.starts_at) meta.push('শুরু: ' + fmt(it.starts_at));
-      if (it.ends_at) meta.push('শেষ: ' + fmt(it.ends_at));
+      meta.push('⏰ মেয়াদ: ' + expiryText(it.ends_at));
       meta.push('ক্রম ' + bn(it.sort));
       meta.push('শেষ বদল: ' + fmt(it.updated_at) + (it.updated_by ? ' · ' + it.updated_by : ''));
       li.appendChild(el('p', 'admin-meta', meta.join(' · ')));
@@ -220,8 +230,40 @@
     } catch (e) { if (e.message !== 'signed_out') say('মুছতে পারিনি: ' + e.message, 'error'); }
   }
 
+  /* ---------- expiry (মেয়াদ) ---------- */
+  function daysLeft(iso) { return Math.floor((Date.parse(iso) - Date.now()) / 86400000); }
+  function expiryText(iso) {
+    if (!iso) return 'সবসময় (না লুকানো পর্যন্ত)';
+    var left = daysLeft(iso);
+    if (Date.parse(iso) <= Date.now()) return fmt(iso) + ' — শেষ হয়ে গেছে';
+    return fmt(iso) + ' পর্যন্ত · ' + (left < 1 ? '২৪ ঘণ্টার কম বাকি' : 'আর ' + bn(left) + ' দিন');
+  }
+  // "N days" = until 11:59 pm on the Nth day from today (phone's clock, which is Bangladesh time here).
+  function endOfDayAfter(days) {
+    var d = new Date(); d.setDate(d.getDate() + days); d.setHours(23, 59, 0, 0); return d;
+  }
+  var chips = $('expiryChips').querySelectorAll('button');
+  function syncExpiry() {
+    var v = form.elements.ends_at.value, match = 'custom';
+    if (!v) match = 'forever';
+    else Array.prototype.forEach.call(chips, function (c) {
+      if (c.dataset.days !== 'forever' && toLocalInput(endOfDayAfter(+c.dataset.days).toISOString()) === v) match = c.dataset.days;
+    });
+    Array.prototype.forEach.call(chips, function (c) { c.setAttribute('aria-pressed', String(c.dataset.days === match)); });
+    var start = form.elements.starts_at.value;
+    var from = start ? fmt(fromLocalInput(start)) + ' থেকে' : 'এখন থেকে';
+    $('expirySummary').textContent = v ? 'দেখাবে: ' + from + ' ' + expiryText(fromLocalInput(v)) : 'দেখাবে: ' + from + ' সবসময় — যতদিন না তুমি লুকাও বা মুছে দাও';
+    if (match === 'custom') $('customTime').open = true;
+  }
+  Array.prototype.forEach.call(chips, function (c) {
+    c.addEventListener('click', function () {
+      form.elements.ends_at.value = c.dataset.days === 'forever' ? '' : toLocalInput(endOfDayAfter(+c.dataset.days).toISOString());
+      syncExpiry();
+    });
+  });
+
   /* ---------- editor ---------- */
-  var form = $('itemForm'), preview = $('imagePreview');
+  var preview = $('imagePreview');
   function imageUrl(p) { return SB + '/storage/v1/object/public/site-media/' + p; }
   function openEditor(it) {
     editing = it || null;
@@ -238,6 +280,8 @@
     form.elements.icon.value = it && it.icon ? it.icon : '';
     form.elements.starts_at.value = toLocalInput(it && it.starts_at);
     form.elements.ends_at.value = toLocalInput(it && it.ends_at);
+    $('customTime').open = !!(it && it.starts_at);
+    syncExpiry();
     form.elements.published.checked = it ? it.published : true;
     form.elements.sort.value = it ? it.sort : 0;
     var has = !!(it && it.image_path);
@@ -248,6 +292,8 @@
   }
   function closeEditor() { form.hidden = true; editing = null; $('newItemBtn').hidden = false; }
   $('newItemBtn').addEventListener('click', function () { openEditor(null); });
+  form.elements.ends_at.addEventListener('change', syncExpiry);
+  form.elements.starts_at.addEventListener('change', syncExpiry);
   $('cancelEdit').addEventListener('click', closeEditor);
   form.elements.image.addEventListener('change', function () {
     var file = form.elements.image.files[0];
