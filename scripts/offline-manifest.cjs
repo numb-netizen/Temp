@@ -3,9 +3,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const allowed = /\.(?:html|css|js|png|jpe?g|webp|gif|svg|woff2?)$/i;
-// Website-only files (social-share image) that no page displays; kept out of the app to save space.
+// Website-only files kept out of the app: the social-share image (no page displays it) and the
+// unlisted admin panel (online only; listing it here would publish its address).
 // Keep in sync with ignoreAssetsPattern in android/app/build.gradle.
-const webOnly = new Set(['assets/study-logo.png']);
+const webOnly = new Set(['assets/study-logo.png', 'night.html', 'assets/night.js', 'assets/night.css']);
 // A safe name to suggest when an uploaded file has spaces, apostrophes or other characters in its name.
 function suggestName(rel) {
   return rel.split('/').map(part => part.replace(/['’]/g, '').replace(/[^A-Za-z0-9_.-]+/g, '-').replace(/-+/g, '-').replace(/^[-.]+|-+(?=\.[^.]+$)|-+$/g, '').toLowerCase() || 'file').join('/');

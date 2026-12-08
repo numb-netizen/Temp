@@ -1,4 +1,4 @@
-// Live home-page content (notices, scrolling text, quick links) edited from admin.html.
+// Live home-page content (notices, scrolling text, quick links) managed by the site admins.
 // Items are read from the "mcq exam" Supabase project with the public (publishable) key.
 // Row-level security only returns published items inside their start/end window.
 // The last good copy is kept in localStorage so the app still shows it offline.

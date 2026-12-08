@@ -315,7 +315,7 @@ test('the study timer page, routine tasks and links are wired up and private tex
   assert.match(routine, /id="taskList" data-clarity-mask="True"/);
   assert.match(read('index.html'), /<a class="dabi-teaser" data-motion="pulse" href="study-timer\.html">/);
   assert.match(read('tracker.html'), /href="study-timer\.html">⏱️ পড়ার ঘড়ি ও নোট →<\/a>/);
-  for (const f of fs.readdirSync(site).filter(n => n.endsWith('.html') && n !== 'admin.html' && read(n).includes('<footer>')))
+  for (const f of fs.readdirSync(site).filter(n => n.endsWith('.html') && n !== 'night.html' && read(n).includes('<footer>')))
     assert.ok(read(f).includes('<a href="study-timer.html">⏱️ পড়ার ঘড়ি ও নোট</a>'), f);
   assert.match(read('privacy.html'), /পড়ার ঘড়ির হিসাব, অধ্যায়ের নোট, আজকের কাজ/);
   const manifest = JSON.parse(read('offline-manifest.json')).files.map(f => f.path);

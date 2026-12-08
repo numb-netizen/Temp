@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const site = path.join(__dirname, '../site');
 const read = p => fs.readFileSync(path.join(site,p), 'utf8');
 test('feedback stays out of navigation, with a prominent in-flow home invitation and footer links', () => {
-  const files = fs.readdirSync(site).filter(n => n.endsWith('.html') && n !== 'googleb7da7b15e33059e0.html' && n !== 'admin.html');
+  const files = fs.readdirSync(site).filter(n => n.endsWith('.html') && n !== 'googleb7da7b15e33059e0.html' && n !== 'night.html');
   for (const file of files) {
     const html = read(file), nav = html.match(/<nav>[\s\S]*?<\/nav>/)[0], footer = html.match(/<footer>[\s\S]*?<\/footer>/)[0];
     assert.doesNotMatch(nav, /feedback\.html|feedback-cta/, file);
