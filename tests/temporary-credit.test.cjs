@@ -23,7 +23,7 @@ function run(now) {
 }
 
 test('every page shows both footer notes by default and loads the independent credit script', () => {
-  for (const name of fs.readdirSync(site).filter(name => name.endsWith('.html') && name !== 'googleb7da7b15e33059e0.html')) {
+  for (const name of fs.readdirSync(site).filter(name => name.endsWith('.html') && name !== 'googleb7da7b15e33059e0.html' && name !== 'admin.html')) {
     const html = fs.readFileSync(path.join(site, name), 'utf8');
     assert.equal((html.match(/id="temporary-credit"/g) || []).length, 1, name);
     assert.match(html, /<p class="temporary-credit" id="temporary-credit">Made by <strong><a href="mahadin\.html">Mahadin<\/a> &amp; Morshed<\/strong><\/p>/);

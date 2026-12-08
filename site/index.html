@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="assets/heading-motion.css?v=1">
 <link rel="stylesheet" href="assets/motion.css?v=7">
 <link rel="stylesheet" href="assets/feedback.css?v=2">
+<link rel="stylesheet" href="assets/live.css?v=2">
 <link rel="stylesheet" href="assets/theme.css?v=1">
 <link rel="stylesheet" href="assets/light-motion.css?v=1">
 </head>
@@ -108,6 +109,14 @@
 </header>
 
 <div class="marquee"><div class="marquee-track" id="mq"></div></div>
+<!-- LIVE NOTICES: added from the admin panel (admin.html) and shown by assets/live.js -->
+<section class="live-notices" id="liveNotices" aria-labelledby="live-notices-title" hidden>
+  <div class="wrap">
+    <div class="eyebrow">সর্বশেষ</div>
+    <h2 class="title" id="live-notices-title">নোটিশ ও <span class="grad">ঘোষণা</span></h2>
+    <div class="live-list" data-live-list></div>
+  </div>
+</section>
 <section class="feedback-invite" aria-labelledby="feedback-invite-title">
   <div class="wrap"><div class="feedback-banner">
     <div class="feedback-banner-copy"><span class="feedback-banner-icon" aria-hidden="true">💬</span><div>
@@ -117,6 +126,7 @@
     <a class="btn btn-p feedback-banner-link" href="feedback.html">মতামত জানাও →</a>
   </div></div>
 </section>
+<div id="liveLinks" hidden></div>
 <div class="wrap news-video" data-expires="2026-11-27T00:00:00+06:00"><a class="dabi-teaser" data-motion="pulse" href="https://www.facebook.com/share/v/1ABMVAxpP6/" target="_blank" rel="noopener noreferrer" aria-label="শিক্ষা খবর (Facebook ভিডিও, নতুন ট্যাবে খুলবে): মার্কেট ডিমান্ড নেই, এমন সাবজেক্টের রিপোর্ট নিচ্ছি: শিক্ষামন্ত্রী"><span class="dabi-teaser-icon" aria-hidden="true">📰</span><span><strong>মার্কেট ডিমান্ড নেই, এমন সাবজেক্টের রিপোর্ট নিচ্ছি: শিক্ষামন্ত্রী</strong><small>শিক্ষা খবর · Facebook ভিডিও ↗</small></span><span aria-hidden="true">→</span></a></div>
 <div class="wrap"><a class="dabi-teaser" data-motion="pulse" href="pre-test-result.html"><span class="dabi-teaser-icon" aria-hidden="true">📊</span><span><strong>প্রি-টেস্টের ফলাফল: দায় কার?</strong><small>শিক্ষার্থীদের মতামত — অভিভাবক সমাবেশ নিয়ে</small></span><span aria-hidden="true">→</span></a></div>
 <div class="wrap"><a class="dabi-teaser" data-motion="pulse" href="https://whatsapp.com/channel/0029VbEUympG8l5Eh3ZoBJ2E" target="_blank" rel="noopener noreferrer" aria-label="HSC 2027 WhatsApp চ্যানেল, সবার জন্য (নতুন ট্যাবে খুলবে)"><span class="dabi-teaser-icon" aria-hidden="true">📢</span><span><strong>WhatsApp চ্যানেল · সবার জন্য</strong><small>নোটিশ ও নতুন খবর পেতে ফলো করো</small></span><span aria-hidden="true">↗</span></a></div>
@@ -284,18 +294,28 @@
 </footer>
 <script src="assets/app.js?v=20261201-notice"></script>
 <script src="assets/home-motion.js?v=1"></script>
+<script src="assets/live.js?v=1" defer></script>
 <script>
 const words = ["বিজ্ঞান", "মানবিক", "ব্যবসায় শিক্ষা", "পড়ার রুটিন", "অনলাইন ক্লাস", "শিক্ষার্থী গ্রুপ"];
-const seq = words.map(w => `<span>${w}</span><i>✦</i>`).join("");
 const mq = document.getElementById("mq");
-mq.innerHTML = seq + seq;
 // Marquee speed 60: the text moves 60 pixels per second on every screen, whatever its length.
 const MQ_SPEED = 60;
 function setMarqueeSpeed() {
   const distance = mq.scrollWidth / 2;
   if (distance > 0) mq.style.setProperty("--mq-duration", (distance / MQ_SPEED).toFixed(2) + "s");
 }
-setMarqueeSpeed();
+// Fill the line twice (seamless loop). Text only, so lines from the admin panel can never inject HTML.
+function fillMarquee(list) {
+  mq.textContent = "";
+  for (let round = 0; round < 2; round++) list.forEach(w => {
+    const span = document.createElement("span"), star = document.createElement("i");
+    span.textContent = w; star.textContent = "✦"; mq.append(span, star);
+  });
+  setMarqueeSpeed();
+}
+// assets/live.js calls this with the admin's scrolling lines; an empty list brings back the default words.
+window.hscSetMarquee = list => fillMarquee(Array.isArray(list) && list.length ? list : words);
+fillMarquee(words);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(setMarqueeSpeed);
 addEventListener("resize", setMarqueeSpeed);
 </script>

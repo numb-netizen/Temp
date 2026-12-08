@@ -73,7 +73,7 @@ test('scenes stay behind the text, ignore the pointer and respect motion prefere
 });
 
 test('light mode has its own visible motion on every page and stops when motion is off', () => {
-  for (const name of fs.readdirSync(site).filter(n => n.endsWith('.html') && !n.startsWith('google'))) {
+  for (const name of fs.readdirSync(site).filter(n => n.endsWith('.html') && !n.startsWith('google') && n !== 'admin.html')) {
     const html = read(name);
     assert.ok(html.indexOf('assets/light-motion.css?v=1') > html.indexOf('assets/theme.css?v=1'), name);
   }

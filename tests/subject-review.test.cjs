@@ -43,7 +43,7 @@ test('correct business subject names and both paper areas are available', () => 
 });
 
 test('large-heading motion is present on every regular page and honors saved pause and reduced motion', () => {
-  for (const name of fs.readdirSync(site).filter(x => x.endsWith('.html') && !x.startsWith('google'))) {
+  for (const name of fs.readdirSync(site).filter(x => x.endsWith('.html') && !x.startsWith('google') && x !== 'admin.html')) {
     assert.ok(read(name).includes('assets/heading-motion.css?v=1'),name);
     assert.ok(read(name).includes('assets/heading-motion.js?v=1'),name);
   }
