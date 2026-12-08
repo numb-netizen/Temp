@@ -56,4 +56,17 @@ section.admin-card{padding:22px}
 :root[data-theme="light"] .admin-item{background:rgba(0,0,0,.025)}
 :root[data-theme="light"] .admin-small.is-danger{color:#b3132a}
 :root[data-theme="light"] .admin-code code{color:#795100;background:#fff7dc}
+.admin-expiry{margin:0;padding:16px;border:1px solid #ffd54f66;border-radius:14px;display:grid;gap:12px;background:rgba(255,213,79,.05)}
+.admin-expiry legend{padding:0 6px;font-weight:700;font-size:17px;color:var(--text)}
+.admin-chips{display:flex;flex-wrap:wrap;gap:8px}
+.admin-chips button{min-height:42px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--text);font:inherit;font-weight:600;cursor:pointer}
+.admin-chips button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#241a00}
+.admin-chips button:focus-visible{outline:2px solid var(--green2);outline-offset:2px}
+.admin-expiry-now{margin:0;font-weight:600;color:var(--text);line-height:1.6}
+.admin-custom-time summary{cursor:pointer;color:var(--green2);font-weight:600;min-height:32px}
+.admin-custom-time .admin-row{margin-top:12px}
+.admin-empty-card{display:grid;gap:12px;justify-items:start;padding:20px;border:1px dashed var(--line);border-radius:14px}
+.admin-empty-card p{margin:0;color:var(--muted)}
+.admin-toolbar{flex-wrap:wrap}
+:root[data-theme="light"] .admin-chips button[aria-pressed="true"]{background:#f2c230;border-color:#d9a900}
 @media (max-width:560px){.admin-row{grid-template-columns:1fr}.admin-card,section.admin-card{padding:16px}.admin-toolbar h2{font-size:22px}}

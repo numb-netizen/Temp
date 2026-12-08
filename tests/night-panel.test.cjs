@@ -31,7 +31,7 @@ test('night (admin) page lives at an unlisted address, the old /admin is gone, a
   const page = read('night.html');
   assert.match(page, /<meta name="robots" content="noindex, nofollow">/);
   assert.doesNotMatch(page, /clarity\.ms|app-context\.js/);
-  assert.match(page, /<script src="assets\/night\.js\?v=1"><\/script>/);
+  assert.match(page, /<script src="assets\/night\.js\?v=2"><\/script>/);
   assert.doesNotMatch(read('sitemap.xml'), /\/(admin|night)</);
   assert.equal(fs.existsSync(path.join(site, 'admin.html')), false, 'old /admin address removed');
   assert.doesNotMatch(read('robots.txt'), /night|admin/i, 'robots.txt must not reveal the panel address');
@@ -42,6 +42,10 @@ test('night (admin) page lives at an unlisted address, the old /admin is gone, a
   assert.equal(listed.some(f => /night/.test(f)), false);
   assert.match(fs.readFileSync(path.join(__dirname, '..', 'android', 'app', 'build.gradle'), 'utf8'), /!night\.html:!night\.js:!night\.css'/, 'panel left out of the public APK');
   assert.match(page, /id="setupForm"/);
+  // মেয়াদ: quick expiry chips plus a custom date/time, so admins can set how long an item shows.
+  for (const d of ['0', '1', '3', '7', '15', '30', 'forever']) assert.match(page, new RegExp(`data-days="${d}"`));
+  assert.match(page, /name="ends_at" type="datetime-local"/);
+  assert.match(read('assets/night.js'), /function endOfDayAfter\(days\)/);
   assert.match(page, /id="loginForm"/);
 });
 
