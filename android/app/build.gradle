@@ -16,7 +16,7 @@ android {
     // The 9 MB speech video streams from the website, and study-logo.png is only the web share image
     // (see webOnly in scripts/offline-manifest.cjs); keep them out of the APK.
     androidResources {
-        ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.mp4:!*.mp3:!*.webm:!study-logo.png'
+        ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:<dir>_*:!CVS:!thumbs.db:!picasa.ini:!*~:!*.mp4:!*.mp3:!*.webm:!study-logo.png:!night.html:!night.js:!night.css'
     }
     // R8 removes unused code and resources from the release build (no reflection or JS bridges in this app).
     buildTypes {

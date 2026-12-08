@@ -27,24 +27,32 @@ function fakeDocument() {
 }
 const html = n => JSON.stringify(n, (k, v) => (k === 'children' || k === 'attrs' || k === 'tag' || k === '_text' || k === 'className' || typeof v !== 'function' ? v : undefined));
 
-test('admin page is private: noindex, no analytics, not in the sitemap, and loads only the admin script', () => {
-  const page = read('admin.html');
+test('night (admin) page lives at an unlisted address, the old /admin is gone, and it is private: noindex, no analytics, not in the sitemap, and loads only the admin script', () => {
+  const page = read('night.html');
   assert.match(page, /<meta name="robots" content="noindex, nofollow">/);
   assert.doesNotMatch(page, /clarity\.ms|app-context\.js/);
-  assert.match(page, /<script src="assets\/admin\.js\?v=1"><\/script>/);
-  assert.doesNotMatch(read('sitemap.xml'), /\/admin</);
+  assert.match(page, /<script src="assets\/night\.js\?v=1"><\/script>/);
+  assert.doesNotMatch(read('sitemap.xml'), /\/(admin|night)</);
+  assert.equal(fs.existsSync(path.join(site, 'admin.html')), false, 'old /admin address removed');
+  assert.doesNotMatch(read('robots.txt'), /night|admin/i, 'robots.txt must not reveal the panel address');
+  for (const name of fs.readdirSync(site).filter(n => n.endsWith('.html') && n !== 'night.html')) assert.doesNotMatch(read(name), /night\.html|href="\/?night"|admin\.html/, `${name} must not reveal the panel address`);
+  assert.doesNotMatch(read('assets/live.js'), /night|admin\.html/, 'public script must not reveal the panel address');
+  const listed = require('../scripts/offline-manifest.cjs').makeManifest(site).files.map(f => f.path);
+  assert.doesNotMatch(read('offline-manifest.json'), /night|admin/, 'public offline list must not reveal the panel');
+  assert.equal(listed.some(f => /night/.test(f)), false);
+  assert.match(fs.readFileSync(path.join(__dirname, '..', 'android', 'app', 'build.gradle'), 'utf8'), /!night\.html:!night\.js:!night\.css'/, 'panel left out of the public APK');
   assert.match(page, /id="setupForm"/);
   assert.match(page, /id="loginForm"/);
 });
 
 test('admin and live scripts only carry the public key, never HTML injection or a private address', () => {
-  for (const file of ['assets/admin.js', 'assets/live.js']) {
+  for (const file of ['assets/night.js', 'assets/live.js']) {
     const js = read(file);
     assert.match(js, /sb_publishable_RpGFHEBdwg1-7a47ZFy07w_RYh_iZby/, file);
     assert.doesNotMatch(js, /service_role|sb_secret_|innerHTML|insertAdjacentHTML|document\.write|eval\(/, file);
     assert.doesNotMatch(js, /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[a-z]{2,}/, `${file}: no email address`);
   }
-  assert.match(read('assets/admin.js'), /\/functions\/v1\/admin-setup/);
+  assert.match(read('assets/night.js'), /\/functions\/v1\/admin-setup/);
 });
 
 test('links from the admin panel must be https or a page of this site', () => {
@@ -106,7 +114,7 @@ test('home page has hidden live slots and builds the marquee without innerHTML',
   const home = read('index.html');
   assert.match(home, /<section class="live-notices" id="liveNotices" aria-labelledby="live-notices-title" hidden>/);
   assert.match(home, /<div id="liveLinks" hidden><\/div>/);
-  assert.match(home, /<script src="assets\/live\.js\?v=1" defer><\/script>/);
+  assert.match(home, /<script src="assets\/live\.js\?v=2" defer><\/script>/);
   assert.match(home, /<link rel="stylesheet" href="assets\/live\.css\?v=2">/);
   assert.match(home, /window\.hscSetMarquee = list => fillMarquee\(Array\.isArray\(list\) && list\.length \? list : words\);/);
   assert.doesNotMatch(home, /mq\.innerHTML/);

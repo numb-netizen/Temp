@@ -1,4 +1,4 @@
-/* Admin panel (admin.html). Mobile first; uses the site's colour variables so the light theme follows. */
+/* Admin panel (night.html). Mobile first; uses the site's colour variables so the light theme follows. */
 .admin-page [hidden]{display:none!important}
 .admin-page{padding:110px 0 60px}
 .admin-wrap{max-width:820px}
