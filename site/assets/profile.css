@@ -2,7 +2,7 @@
 .profile-page{padding:46px 0 80px;min-height:65vh}
 .profile-wrap{max-width:560px}
 .profile-card{margin-top:25px;padding:clamp(22px,5vw,40px);border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#102b1c,#0a1a12);box-shadow:0 20px 60px #0004;text-align:center}
-.profile-photo{display:block;width:min(100%,360px);height:auto;aspect-ratio:480/850;object-fit:cover;margin:0 auto;border-radius:20px;border:1px solid #00e67644;box-shadow:0 18px 40px #0006;background:#0a1f14}
+.profile-photo{display:block;width:min(100%,360px);height:auto;aspect-ratio:2/3;object-fit:cover;margin:0 auto;border-radius:20px;border:1px solid #00e67644;box-shadow:0 18px 40px #0006;background:#0a1f14}
 .profile-card h1{font-family:"Baloo Da 2","Hind Siliguri",sans-serif;font-size:clamp(32px,7vw,44px);line-height:1.2;margin:22px 0 14px;color:var(--text)}
 .profile-facts{display:grid;gap:10px;margin:0 auto 24px;max-width:380px;text-align:left}
 .profile-facts div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
