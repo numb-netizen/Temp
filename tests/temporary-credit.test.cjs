@@ -67,10 +67,10 @@ test('notes are hidden when first opened after their deadlines', () => {
 
 test('Mahadin has his own page with photo, name, contribution, class and group', () => {
   const html = fs.readFileSync(path.join(site, 'mahadin.html'), 'utf8');
-  assert.match(html, /<img class="profile-photo" src="assets\/mahadin-480\.webp"[^>]*width="480" height="850" alt="Mahadin-এর ছবি">/);
+  assert.match(html, /<img class="profile-photo" src="assets\/mahadin-v2-480\.webp"[^>]*width="480" height="720" alt="Mahadin-এর ছবি">/);
   const after = html.slice(html.indexOf('profile-photo'));
   assert.ok(after.indexOf('>Mahadin</h1>') > 0, 'name below the photo');
   for (const s of ['অবদান</dt><dd lang="en">Concept &amp; Information', 'শ্রেণি</dt><dd><span lang="en">Class 12</span>', 'বিভাগ</dt><dd>মানবিক']) assert.ok(html.includes(s), s);
-  for (const f of ['assets/mahadin-480.webp', 'assets/mahadin-900.webp', 'assets/profile.css']) assert.ok(fs.existsSync(path.join(site, f)), f);
+  for (const f of ['assets/mahadin-v2-480.webp', 'assets/mahadin-v2-900.webp', 'assets/profile.css']) assert.ok(fs.existsSync(path.join(site, f)), f);
   assert.match(fs.readFileSync(path.join(site, 'sitemap.xml'), 'utf8'), /hsc2027\.de5\.net\/mahadin</);
 });
