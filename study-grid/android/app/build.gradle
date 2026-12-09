@@ -1,0 +1,39 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'bd.edu.hsc2027.studygrid'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'bd.edu.hsc2027.studygrid'
+        minSdk 23
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0-test'
+    }
+    // The whole app is the offline web app in study-grid/web (built by scripts/build.cjs).
+    sourceSets { main { assets.srcDir '../../web' } }
+    signingConfigs {
+        // TEMPORARY TEST KEY (the student chose this for now). It is public in this repository, so it
+        // proves nothing about who built the APK. Moving to a private key later needs one uninstall:
+        // export a backup from Settings first. See test-signing/README.md.
+        test {
+            storeFile file('../test-signing/studygrid-test.p12')
+            storeType 'pkcs12'
+            storePassword 'studygrid-test'
+            keyAlias 'studygrid-test'
+            keyPassword 'studygrid-test'
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.test
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
